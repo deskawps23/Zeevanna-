@@ -10,6 +10,13 @@ service cloud.firestore {
     match /revenue_shares/{docId} { allow read, write: if hasRole(['super_admin', 'cfo']); }
     match /users/{userId} { allow read: if isSignedIn() && (request.auth.uid == userId || hasRole(['super_admin', 'admin'])); allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.status == 'active'; allow update: if isSignedIn() && ((request.auth.uid == userId && request.resource.data.role == resource.data.role && request.resource.data.status == resource.data.status) || hasRole(['super_admin', 'admin'])); allow delete: if hasRole(['super_admin']); }
     match /orders/{orderId} { allow read: if isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.mitraId == request.auth.uid || hasRole(['super_admin', 'admin', 'cfo', 'mitra', 'driver'])); allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid && request.resource.data.status in ['Menunggu Mitra', 'active']; allow update: if isSignedIn() && (hasRole(['super_admin', 'admin', 'cfo', 'mitra', 'driver']) || (resource.data.customerId == request.auth.uid && request.resource.data.customerId == resource.data.customerId && request.resource.data.status in ['Dibatalkan', 'Selesai'])); allow delete: if hasRole(['super_admin', 'admin']); }
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && (resource.data.cashierUid == request.auth.uid || hasRole(['super_admin', 'admin', 'cfo']));
+      allow create: if isSignedIn() && request.resource.data.cashierUid == request.auth.uid;
+      allow update: if isSignedIn() && (hasRole(['super_admin', 'admin', 'cfo']) || (resource.data.cashierUid == request.auth.uid && request.resource.data.cashierUid == resource.data.cashierUid));
+      allow delete: if hasRole(['super_admin', 'admin']);
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }
