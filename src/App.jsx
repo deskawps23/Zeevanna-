@@ -225,6 +225,7 @@ export default function App() {
 
   // State modal peta interaktif
   const [petaTarget, setPetaTarget] = useState(null);
+  const [cariTitikPeta, setCariTitikPeta] = useState('');
   const [pinSementara, setPinSementara] = useState({ lat: -6.3084, lng: 106.1067 });
   const mapBoxRef = useRef(null);
 
@@ -264,6 +265,7 @@ export default function App() {
   }, [jarakEfektif, jekModeAktif]);
 
   useEffect(() => {
+    setCariTitikPeta('');
     if (!petaTarget || !mapBoxRef.current || !window.L) return;
     const L = window.L;
     const parsed = parseKoordinat(petaTarget === 'jemput' ? jekKoordJemput : jekKoordTujuan);
@@ -1112,8 +1114,19 @@ export default function App() {
               <span className="zv-badge-pilot">{petaTarget === 'jemput' ? 'Pilih Titik Jemput' : 'Pilih Titik Tujuan'}</span>
               <button type="button" className="zv-chip" onClick={() => setPetaTarget(null)}>Tutup</button>
             </div>
-            <div className="zv-chips">
-              {TITIK_POPULER.map((t) => (
+            <input
+              className="zv-input zv-map-search"
+              type="text"
+              placeholder="Cari kampung, desa, kecamatan, atau koordinat..."
+              value={cariTitikPeta}
+              onChange={(e) => setCariTitikPeta(e.target.value)}
+            />
+            <div className="zv-chips zv-map-chip-scroll">
+              {TITIK_POPULER.filter((t) => {
+                const q = cariTitikPeta.trim().toLowerCase();
+                if (!q) return true;
+                return t.nama.toLowerCase().includes(q) || t.koord.toLowerCase().includes(q);
+              }).map((t) => (
                 <button
                   key={t.nama}
                   type="button"
