@@ -195,7 +195,8 @@ function hitungJarakKoordinat(p1, p2) {
       Math.sin(dLng / 2) *
       Math.sin(dLng / 2);
   const lurus = R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-  const rute = Math.max(1, Math.round(lurus * 1.25 * 10) / 10);
+  const faktor = lurus < 3 ? 1.2 : lurus < 8 ? 1.35 : 1.4;
+  const rute = Math.max(1, Math.round(lurus * faktor * 10) / 10);
   return { lurus: Math.round(lurus * 10) / 10, rute };
 }
 
