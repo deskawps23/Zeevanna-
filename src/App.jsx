@@ -1,3 +1,4 @@
+import RuangSantaiPlayer from './RuangSantaiPlayer';
 <<<<<<< HEAD
 import { useState } from "react";
 import { KATEGORI_PERAN, MODE_UTAMA } from "./config/strukturPeran";
@@ -214,6 +215,34 @@ export default function App() {
             </section>
           )}
         </main>
+      {playlist[currentIndex] && (
+        <audio
+          ref={audioRef}
+          src={playlist[currentIndex].url}
+          autoPlay
+          onEnded={() => setCurrentIndex((prev) => (prev + 1) % playlist.length)}
+          onPlay={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
+        />
+      )}
+      {tabAktif !== 'ruang-santai' && (
+        <RuangSantaiPlayer
+          isMini={true}
+          playlist={playlist}
+          setPlaylist={setPlaylist}
+          currentIndex={currentIndex}
+          setCurrentIndex={setCurrentIndex}
+          isPlaying={isPlaying}
+          setIsPlaying={setIsPlaying}
+          embedUrl={embedUrl}
+          setEmbedUrl={setEmbedUrl}
+          mode={musicMode}
+          setMode={setMusicMode}
+          audioRef={audioRef}
+          onOpenRuangSantai={() => setTabAktif('ruang-santai')}
+        />
+      )}
+
 
       <footer
         className="w-full py-6 px-4 mt-12 border-t text-center text-xs"
@@ -348,6 +377,13 @@ function formatRupiah(angka) {
 
 export default function App() {
   const [tabAktif, setTabAktif] = useState('kebutuhan');
+
+  const [playlist, setPlaylist] = React.useState([]);
+  const [currentIndex, setCurrentIndex] = React.useState(0);
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  const [embedUrl, setEmbedUrl] = React.useState('');
+  const [musicMode, setMusicMode] = React.useState('lokal');
+  const audioRef = React.useRef(null);
   const [layananId, setLayananId] = useState('setrika');
   const [nama, setNama] = useState('');
   const [kontak, setKontak] = useState('');
@@ -985,6 +1021,19 @@ export default function App() {
             </div>
 
             <h1 className="zv-heading">Ruang Santai Zeevanna</h1>
+            <RuangSantaiPlayer
+              playlist={playlist}
+              setPlaylist={setPlaylist}
+              currentIndex={currentIndex}
+              setCurrentIndex={setCurrentIndex}
+              isPlaying={isPlaying}
+              setIsPlaying={setIsPlaying}
+              embedUrl={embedUrl}
+              setEmbedUrl={setEmbedUrl}
+              mode={musicMode}
+              setMode={setMusicMode}
+              audioRef={audioRef}
+            />
             <p className="zv-lead">
               Pusat informasi pembaruan layanan Zeevanna serta aspirasi prioritas
               layanan lanjutan bagi pelanggan di Kabupaten Pandeglang.
