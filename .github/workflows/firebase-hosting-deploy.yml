@@ -25,8 +25,8 @@ jobs:
 
       - name: Verify Zeevanna footer and rules
         run: |
-          grep -rn "Design & development by deskawps" src/
-          grep -rn "Zeevanna digital & service ASAS, inc. - ASAS group global world" src/
+          grep -rni "created design &.*development by deskawps" src/
+          grep -rni "Zeevanna digital &.*service.*ASAS, inc. - ASAS group global world" src/
           if grep -rn "allow read, write: if true" firestore.rules; then
             echo "Found unsafe rule in firestore.rules"
             exit 1
