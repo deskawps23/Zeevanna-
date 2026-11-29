@@ -169,6 +169,27 @@ export default function RuangSantaiPelanggan({
         </span>
       </div>
 
+      
+      <div className="zv-music-card" aria-label="Pemutar Musik Ruang Santai">
+        <div className="zv-music-top">
+          <div>
+            <div className="zv-music-tag">Sambil Menunggu • Dengar Musik</div>
+            <div className="zv-music-title">Akustik Ruang Santai</div>
+            <div className="zv-music-sub">Santai • Zona 1 Pandeglang</div>
+          </div>
+          <span className="zv-music-status">Siap</span>
+        </div>
+        <div className="zv-music-controls">
+          <button
+            type="button"
+            className="zv-music-btn primary"
+            onClick={() => setLaguiAktifStatus && setLaguiAktifStatus((v) => !v)}
+          >
+            Putar / Jeda
+          </button>
+        </div>
+      </div>
+
       <form onSubmit={handleKirimStatus} className="space-y-2">
         <input
           type="text"
