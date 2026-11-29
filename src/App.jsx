@@ -997,7 +997,7 @@ export default function App() {
 
             <div className="zv-info-block">
               <h4>Standar Operasional Pilot Zona 1</h4>
-              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang di wilayah Kabupaten Pandeglang sebagai bagian dari Pilot Zona 1.</p>
+              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang sebagai bagian dari Pilot Zona 1.</p>
             </div>
             <div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
@@ -1184,6 +1184,9 @@ export default function App() {
           </div>
         </div>
       )}
+      <footer className="zv-footer">
+        created design &amp; development by deskawps Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world
+      </footer>
     </div>
   );
 }
