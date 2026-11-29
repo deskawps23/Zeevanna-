@@ -1044,8 +1044,7 @@ export default function App() {
               <p>
                 Layanan perdana Jasa Setrika dijalankan secara bertahap di
                 Kabupaten Pandeglang dengan validasi data wilayah administratif
-                yang akurat (termasuk Kecamatan Koroncong, Menes, Angsana, dan
-                sekitarnya).
+                yang akurat (Zona 1: Pandeglang, Majasari, Karangtanjung, Cadasari, Koroncong, dan Kaduhejo; luar Zona 1 seperti Menes dicatat terpisah sesuai koordinat wilayah, mis. Menes -6.3749, 105.9254).
               </p>
             </div>
 
