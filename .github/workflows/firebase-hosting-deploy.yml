@@ -37,6 +37,6 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DESKAWPS }}
-          projectId: deskawps
-          site: deskawps
+          projectId: deskawps-70537
+          site: deskawps-70537
           channelId: live
