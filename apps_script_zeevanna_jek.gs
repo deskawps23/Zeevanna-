@@ -259,3 +259,26 @@ function jsonResponse_(obj) {
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
+function setupRekapInternalKeuangan() {
+  const ss = getZvnSpreadsheet_();
+  const headers = [
+    'id_rekap', 'tanggal_transaksi', 'referensi_order', 'unit_layanan',
+    'wilayah_operasional', 'status', 'pendapatan_kotor', 'biaya_operasional_langsung',
+    'pendapatan_bersih', 'persen_mitra', 'nominal_mitra', 'persen_perusahaan',
+    'nominal_kas_zeevanna', 'metode_pembayaran', 'status_kliring_harian',
+    'mutasi_setoran_transfer', 'verifikator_cfo', 'catatan_audit'
+  ];
+  const sh = ensureSheetWithHeaders_(ss, 'Rekap_Internal_Keuangan', headers);
+  sh.getRange('I2').setFormula('=ARRAYFORMULA(IF(LEN(G2:G)=0, "", IF(LOWER(TRIM(F2:F))="batal", 0, MAX(0, N(G2:G) - N(H2:H)))))');
+  sh.getRange('K2').setFormula('=ARRAYFORMULA(IF(LEN(G2:G)=0, "", IF(LOWER(TRIM(F2:F))="batal", 0, ROUND(N(I2:I) * N(J2:J), 0))))');
+  sh.getRange('L2').setFormula('=ARRAYFORMULA(IF(LEN(G2:G)=0, "", IF(LOWER(TRIM(F2:F))="batal", 0, MAX(0, 1 - N(J2:J)))))');
+  sh.getRange('M2').setFormula('=ARRAYFORMULA(IF(LEN(G2:G)=0, "", IF(LOWER(TRIM(F2:F))="batal", 0, N(I2:I) - N(K2:K))))');
+  sh.getRange('P2').setFormula('=ARRAYFORMULA(IF(LEN(G2:G)=0, "", IF(LOWER(TRIM(F2:F))="batal", 0, IF(LOWER(TRIM(N2:N))="tunai", N(G2:G) - N(K2:K), IF(LOWER(TRIM(N2:N))="non-tunai", -N(K2:K), 0)))))');
+  const maxRows = Math.max(sh.getMaxRows() - 1, 1);
+  sh.getRange(2, 7, maxRows, 3).setNumberFormat('#,##0');
+  sh.getRange(2, 10, maxRows, 1).setNumberFormat('0.0%');
+  sh.getRange(2, 11, maxRows, 1).setNumberFormat('#,##0');
+  sh.getRange(2, 12, maxRows, 1).setNumberFormat('0.0%');
+  sh.getRange(2, 13, maxRows, 1).setNumberFormat('#,##0');
+  sh.getRange(2, 16, maxRows, 1).setNumberFormat('#,##0');
+}
