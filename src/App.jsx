@@ -388,7 +388,8 @@ export default function App() {
   const [nama, setNama] = useState('');
   const [kontak, setKontak] = useState('');
   const [kecamatan, setKecamatan] = useState('Pandeglang');
-  const [alamatDetail, setAlamatDetail] = useState('');
+    const [titikKoordinat, setTitikKoordinat] = useState('-6.3085, 106.1066');
+const [alamatDetail, setAlamatDetail] = useState('');
   const [catatan, setCatatan] = useState('');
   const [galat, setGalat] = useState('');
   const [pratinjau, setPratinjau] = useState(null);
@@ -694,7 +695,7 @@ export default function App() {
 
             <div className="zv-field">
               <label className="zv-label" htmlFor="zv-kecamatan">
-                Kecamatan (Kab. Pandeglang)
+                Titik Koordinat (Lat, Lng)
               </label>
               <select
                 id="zv-kecamatan"
@@ -907,7 +908,7 @@ export default function App() {
               <input
                 className="zv-input"
                 type="text"
-                placeholder="Patokan tujuan (mis. Pasar Koroncong / RSUD)"
+                placeholder="Titik koordinat (mis. -6.3085, 106.1066) atau patokan titik"
                 value={jekTitikTujuan}
                 onChange={(e) => setJekTitikTujuan(e.target.value)}
               />
