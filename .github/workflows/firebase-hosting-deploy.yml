@@ -32,7 +32,6 @@ jobs:
             exit 1
           fi
 
-
       - name: Trigger Vercel Deploy Hook
         if: env.VERCEL_DEPLOY_HOOK_URL != ''
         env:
