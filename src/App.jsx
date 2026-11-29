@@ -1,266 +1,4 @@
-import RuangSantaiPlayer from './RuangSantaiPlayer';
-<<<<<<< HEAD
-import { useState } from "react";
-import { KATEGORI_PERAN, MODE_UTAMA } from "./config/strukturPeran";
-import HeaderDanMenu from "./components/HeaderDanMenu";
-import FormPelanggan from "./components/FormPelanggan";
-import FormTimMitra from "./components/FormTimMitra";
-import RuangSantaiPelanggan from "./components/RuangSantaiPelanggan";
-
-export default function App() {
-  const [mode, setMode] = useState(MODE_UTAMA.PELANGGAN);
-  const [peran, setPeran] = useState(KATEGORI_PERAN.PELANGGAN);
-  const [halamanPelanggan, setHalamanPelanggan] = useState("kebutuhan");
-  const [pratinjauData, setPratinjauData] = useState(null);
-  const [kunciForm, setKunciForm] = useState(0);
-
-  function handlePilihTujuan({
-    mode: modeBaru,
-    peran: peranBaru,
-    halamanPelanggan: halamanBaru = "kebutuhan",
-  }) {
-    setMode(modeBaru);
-    setPeran(peranBaru);
-    setHalamanPelanggan(halamanBaru);
-    setPratinjauData(null);
-    setKunciForm((k) => k + 1);
-  }
-
-  function handleGantiPeranTimMitra(peranBaru) {
-    setPeran(peranBaru);
-    setPratinjauData(null);
-  }
-
-  return (
-    <div
-      style={{
-        backgroundColor: "var(--bg-tulang)",
-        color: "var(--teks-utama)",
-      }}
-      className="min-h-screen px-3.5 py-4 sm:px-6 sm:py-6"
-    >
-      <div className="max-w-xl mx-auto space-y-4">
-        <HeaderDanMenu
-          mode={mode}
-          peran={peran}
-          halamanPelanggan={halamanPelanggan}
-          onPilihTujuan={handlePilihTujuan}
-          roleMap={typeof roleMap !== "undefined" ? roleMap : {}}
-          superAdminEmails={typeof superAdminEmails !== "undefined" ? superAdminEmails : []}
-        />
-
-        <div
-          style={{
-            backgroundColor: "var(--permukaan-kartu)",
-            borderColor: "var(--garis-halus)",
-          }}
-          className="rounded-2xl border p-2 grid grid-cols-3 gap-1.5"
-        >
-          <button
-            type="button"
-            onClick={() =>
-              handlePilihTujuan({
-                mode: MODE_UTAMA.PELANGGAN,
-                peran: KATEGORI_PERAN.PELANGGAN,
-                halamanPelanggan: "kebutuhan",
-              })
-            }
-            style={{
-              backgroundColor:
-                mode === MODE_UTAMA.PELANGGAN &&
-                halamanPelanggan === "kebutuhan"
-                  ? "var(--burgundy-utama)"
-                  : "transparent",
-              color:
-                mode === MODE_UTAMA.PELANGGAN &&
-                halamanPelanggan === "kebutuhan"
-                  ? "var(--permukaan-kartu)"
-                  : "var(--teks-utama)",
-            }}
-            className="min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 truncate"
-          >
-            Kebutuhan
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              handlePilihTujuan({
-                mode: MODE_UTAMA.PELANGGAN,
-                peran: KATEGORI_PERAN.PELANGGAN,
-                halamanPelanggan: "ruang_santai",
-              })
-            }
-            style={{
-              backgroundColor:
-                mode === MODE_UTAMA.PELANGGAN &&
-                halamanPelanggan === "ruang_santai"
-                  ? "var(--ungu-aksen)"
-                  : "transparent",
-              color:
-                mode === MODE_UTAMA.PELANGGAN &&
-                halamanPelanggan === "ruang_santai"
-                  ? "var(--permukaan-kartu)"
-                  : "var(--teks-utama)",
-            }}
-            className="min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 truncate"
-          >
-            Ruang Santai
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              handlePilihTujuan({
-                mode: MODE_UTAMA.TIM_MITRA,
-                peran:
-                  peran === KATEGORI_PERAN.MITRA
-                    ? KATEGORI_PERAN.MITRA
-                    : KATEGORI_PERAN.STAF_TIM,
-                halamanPelanggan: "kebutuhan",
-              })
-            }
-            style={{
-              backgroundColor:
-                mode === MODE_UTAMA.TIM_MITRA
-                  ? "var(--burgundy-utama)"
-                  : "transparent",
-              color:
-                mode === MODE_UTAMA.TIM_MITRA
-                  ? "var(--permukaan-kartu)"
-                  : "var(--teks-utama)",
-            }}
-            className="min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-medium transition-colors duration-150 truncate"
-          >
-            Tim &amp; Mitra
-          </button>
-        </div>
-
-        <main className="space-y-4">
-          {mode === MODE_UTAMA.PELANGGAN ? (
-            halamanPelanggan === "ruang_santai" ? (
-              <RuangSantaiPelanggan
-                onKembaliKeKebutuhan={() =>
-                  handlePilihTujuan({
-                    mode: MODE_UTAMA.PELANGGAN,
-                    peran: KATEGORI_PERAN.PELANGGAN,
-                    halamanPelanggan: "kebutuhan",
-                  })
-                }
-              />
-            ) : (
-              <FormPelanggan
-                key={`pel-${kunciForm}`}
-                mode={mode}
-                peran={peran}
-                onBukaRuangSantai={() =>
-                  handlePilihTujuan({
-                    mode: MODE_UTAMA.PELANGGAN,
-                    peran: KATEGORI_PERAN.PELANGGAN,
-                    halamanPelanggan: "ruang_santai",
-                  })
-                }
-                onHasilPratinjau={setPratinjauData}
-              />
-            )
-          ) : (
-            <FormTimMitra
-              key={`tm-${kunciForm}`}
-              mode={mode}
-              peran={peran}
-              onGantiPeran={handleGantiPeranTimMitra}
-              onHasilPratinjau={setPratinjauData}
-            />
-          )}
-
-          {pratinjauData && (
-            <section
-              style={{
-                backgroundColor: "var(--permukaan-kartu)",
-                borderColor: "var(--garis-halus)",
-              }}
-              className="rounded-2xl border p-4 space-y-2.5 animasi-masuk-lembut"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{ color: "var(--teks-utama)" }}
-                  className="text-xs font-semibold uppercase tracking-wider"
-                >
-                  Pratinjau Metadata Siap Integrasi
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPratinjauData(null)}
-                  style={{
-                    backgroundColor: "var(--bg-tulang)",
-                    color: "var(--teks-redup)",
-                    borderColor: "var(--garis-halus)",
-                  }}
-                  className="min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors duration-150"
-                >
-                  Tutup
-                </button>
-              </div>
-
-              <pre
-                style={{
-                  backgroundColor: "var(--bg-tulang)",
-                  borderColor: "var(--garis-halus)",
-                  color: "var(--teks-utama)",
-                }}
-                className="rounded-xl border p-3 text-xs overflow-x-auto leading-relaxed"
-              >
-                {JSON.stringify(pratinjauData, null, 2)}
-              </pre>
-            </section>
-          )}
-        </main>
-      {playlist[currentIndex] && (
-        <audio
-          ref={audioRef}
-          src={playlist[currentIndex].url}
-          autoPlay
-          onEnded={() => setCurrentIndex((prev) => (prev + 1) % playlist.length)}
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-        />
-      )}
-      {tabAktif !== 'ruang-santai' && (
-        <RuangSantaiPlayer
-          isMini={true}
-          playlist={playlist}
-          setPlaylist={setPlaylist}
-          currentIndex={currentIndex}
-          setCurrentIndex={setCurrentIndex}
-          isPlaying={isPlaying}
-          setIsPlaying={setIsPlaying}
-          embedUrl={embedUrl}
-          setEmbedUrl={setEmbedUrl}
-          mode={musicMode}
-          setMode={setMusicMode}
-          audioRef={audioRef}
-          onOpenRuangSantai={() => setTabAktif('ruang-santai')}
-        />
-      )}
-
-
-      <footer
-        className="w-full py-6 px-4 mt-12 border-t text-center text-xs"
-        style={{
-          borderColor: "var(--garis-halus)",
-          color: "var(--teks-utama)",
-        }}
-      >
-        <p className="font-medium">
-          Created, Design &amp; Development by <strong>deskawps</strong>
-        </p>
-        <p className="mt-1 tracking-wide opacity-80">
-          Zeevanna Digital &amp; Service &mdash; ASAS, Inc. &mdash; ASAS Group Global World
-        </p>
-      </footer>
-      </div>
-=======
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
 const WHATSAPP_ADMIN = import.meta.env.VITE_WA_ADMIN || '6285695272863';
@@ -286,7 +24,7 @@ const LAYANAN_LIST = [
     nama: 'Zeevanna Jek',
     status: 'Ojek Online',
     tipe: 'pratinjau',
-    ket: 'Buka form rute & tarif jarak →',
+    ket: 'Pilih titik koordinat & tarif →',
     chips: [],
   },
   {
@@ -336,6 +74,13 @@ const KECAMATAN_PANDEGLANG = [
   'Wilayah Lain di Kab. Pandeglang',
 ];
 
+const TITIK_POPULER = [
+  { nama: 'Alun-Alun Pandeglang', koord: '-6.308400, 106.106700' },
+  { nama: 'RSUD Berkah Pandeglang', koord: '-6.286900, 106.135500' },
+  { nama: 'Kec. Koroncong', koord: '-6.265400, 106.142200' },
+  { nama: 'Alun-Alun Menes', koord: '-6.378800, 105.925500' },
+];
+
 const ROADMAP_STEPS = [
   { periode: 'Tahap Awal', entitas: 'PT Asas (Peleburan PT Pajero)' },
   { periode: 'Ekspansi Regional', entitas: 'ASAS, inc.' },
@@ -355,8 +100,7 @@ const TATA_KELOLA = [
 ];
 
 function buatKodeReferensi(prefix = 'PDG') {
-  const acak = Math.floor(1000 + Math.random() * 9000);
-  return `ZV-${prefix}-${acak}`;
+  return `ZV-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
 function normalisasiWa(nomor) {
@@ -375,37 +119,61 @@ function formatRupiah(angka) {
   }).format(angka);
 }
 
+function parseKoordinat(teks) {
+  if (!teks) return null;
+  const match = String(teks).match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  if (!match) return null;
+  const lat = parseFloat(match[1]);
+  const lng = parseFloat(match[2]);
+  if (lat < -11 || lat > 6 || lng < 95 || lng > 141) return null;
+  return { lat, lng };
+}
+
+function hitungJarakKoordinat(p1, p2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(p2.lat - p1.lat);
+  const dLng = toRad(p2.lng - p1.lng);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(p1.lat)) *
+      Math.cos(toRad(p2.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const lurus = R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  const rute = Math.max(1, Math.round(lurus * 1.25 * 10) / 10);
+  return { lurus: Math.round(lurus * 10) / 10, rute };
+}
+
 export default function App() {
   const [tabAktif, setTabAktif] = useState('kebutuhan');
-
-  const [playlist, setPlaylist] = React.useState([]);
-  const [currentIndex, setCurrentIndex] = React.useState(0);
-  const [isPlaying, setIsPlaying] = React.useState(false);
-  const [embedUrl, setEmbedUrl] = React.useState('');
-  const [musicMode, setMusicMode] = React.useState('lokal');
-  const audioRef = React.useRef(null);
   const [layananId, setLayananId] = useState('setrika');
   const [nama, setNama] = useState('');
   const [kontak, setKontak] = useState('');
   const [kecamatan, setKecamatan] = useState('Pandeglang');
-    const [titikKoordinat, setTitikKoordinat] = useState('-6.3085, 106.1066');
-const [alamatDetail, setAlamatDetail] = useState('');
+  const [alamatDetail, setAlamatDetail] = useState('');
   const [catatan, setCatatan] = useState('');
   const [galat, setGalat] = useState('');
   const [pratinjau, setPratinjau] = useState(null);
 
-  // State khusus Zeevanna Jek (Ojek Online)
+  // State Zeevanna Jek berbasis titik koordinat
   const [jekModeId, setJekModeId] = useState('ride');
   const [jekNama, setJekNama] = useState('');
   const [jekKontak, setJekKontak] = useState('');
-  const [jekKecJemput, setJekKecJemput] = useState('Pandeglang');
-  const [jekTitikJemput, setJekTitikJemput] = useState('');
-  const [jekKecTujuan, setJekKecTujuan] = useState('Koroncong');
-  const [jekTitikTujuan, setJekTitikTujuan] = useState('');
-  const [jekJarak, setJekJarak] = useState(3);
+  const [jekKoordJemput, setJekKoordJemput] = useState('');
+  const [jekPatokanJemput, setJekPatokanJemput] = useState('');
+  const [jekKoordTujuan, setJekKoordTujuan] = useState('');
+  const [jekPatokanTujuan, setJekPatokanTujuan] = useState('');
+  const [jekJarakManual, setJekJarakManual] = useState(3);
   const [jekCatatan, setJekCatatan] = useState('');
   const [jekGalat, setJekGalat] = useState('');
   const [jekPratinjau, setJekPratinjau] = useState(null);
+  const [gpsLoading, setGpsLoading] = useState('');
+
+  // State modal peta interaktif
+  const [petaTarget, setPetaTarget] = useState(null);
+  const [pinSementara, setPinSementara] = useState({ lat: -6.3084, lng: 106.1067 });
+  const mapBoxRef = useRef(null);
 
   const [sedangKirim, setSedangKirim] = useState(false);
   const [statusKirim, setStatusKirim] = useState('');
@@ -426,10 +194,60 @@ const [alamatDetail, setAlamatDetail] = useState('');
     [jekModeId]
   );
 
+  const koordJemputValid = useMemo(() => parseKoordinat(jekKoordJemput), [jekKoordJemput]);
+  const koordTujuanValid = useMemo(() => parseKoordinat(jekKoordTujuan), [jekKoordTujuan]);
+
+  const jarakOtomatis = useMemo(() => {
+    if (!koordJemputValid || !koordTujuanValid) return null;
+    return hitungJarakKoordinat(koordJemputValid, koordTujuanValid);
+  }, [koordJemputValid, koordTujuanValid]);
+
+  const jarakEfektif = jarakOtomatis ? jarakOtomatis.rute : jekJarakManual;
+
   const estimasiTarifJek = useMemo(() => {
-    const ekstraKm = Math.max(0, Number(jekJarak) - 2);
-    return jekModeAktif.base + ekstraKm * jekModeAktif.perKm;
-  }, [jekJarak, jekModeAktif]);
+    const ekstraKm = Math.max(0, Number(jarakEfektif) - 2);
+    const mentah = jekModeAktif.base + ekstraKm * jekModeAktif.perKm;
+    return Math.round(mentah / 500) * 500;
+  }, [jarakEfektif, jekModeAktif]);
+
+  useEffect(() => {
+    if (!petaTarget || !mapBoxRef.current || !window.L) return;
+    const L = window.L;
+    const parsed = parseKoordinat(petaTarget === 'jemput' ? jekKoordJemput : jekKoordTujuan);
+    const startLat = parsed ? parsed.lat : -6.3084;
+    const startLng = parsed ? parsed.lng : 106.1067;
+
+    setPinSementara({ lat: startLat, lng: startLng });
+
+    const map = L.map(mapBoxRef.current).setView([startLat, startLng], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const marker = L.marker([startLat, startLng], { draggable: true }).addTo(map);
+    marker.on('dragend', () => {
+      const pos = marker.getLatLng();
+      setPinSementara({
+        lat: Number(pos.lat.toFixed(6)),
+        lng: Number(pos.lng.toFixed(6)),
+      });
+    });
+
+    map.on('click', (ev) => {
+      marker.setLatLng(ev.latlng);
+      setPinSementara({
+        lat: Number(ev.latlng.lat.toFixed(6)),
+        lng: Number(ev.latlng.lng.toFixed(6)),
+      });
+    });
+
+    const timer = setTimeout(() => map.invalidateSize(), 220);
+    return () => {
+      clearTimeout(timer);
+      map.remove();
+    };
+  }, [petaTarget]);
 
   const pilihLayananKartu = (id) => {
     if (id === 'jek') {
@@ -446,6 +264,35 @@ const [alamatDetail, setAlamatDetail] = useState('');
     });
   };
 
+  const ambilGps = (target) => {
+    setJekGalat('');
+    if (!navigator.geolocation) {
+      setJekGalat('Browser tidak mendukung GPS. Gunakan Pilih di Peta.');
+      return;
+    }
+    setGpsLoading(target);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const hasil = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+        if (target === 'jemput') setJekKoordJemput(hasil);
+        else setJekKoordTujuan(hasil);
+        setGpsLoading('');
+      },
+      () => {
+        setJekGalat('Izin GPS ditolak atau sinyal lemah. Silakan gunakan tombol Pilih di Peta.');
+        setGpsLoading('');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const simpanTitikPeta = () => {
+    const hasil = `${pinSementara.lat.toFixed(6)}, ${pinSementara.lng.toFixed(6)}`;
+    if (petaTarget === 'jemput') setJekKoordJemput(hasil);
+    else setJekKoordTujuan(hasil);
+    setPetaTarget(null);
+  };
+
   const handleBuatPratinjau = (e) => {
     e.preventDefault();
     setGalat('');
@@ -454,8 +301,7 @@ const [alamatDetail, setAlamatDetail] = useState('');
       setGalat('Mohon isi nama lengkap atau panggilan Anda.');
       return;
     }
-    const waBersih = normalisasiWa(kontak);
-    if (waBersih.length < 10) {
+    if (normalisasiWa(kontak).length < 10) {
       setGalat('Mohon masukkan nomor WhatsApp / kontak aktif yang valid.');
       return;
     }
@@ -485,23 +331,29 @@ const [alamatDetail, setAlamatDetail] = useState('');
       setJekGalat('Mohon isi nomor WhatsApp aktif yang valid.');
       return;
     }
-    if (!jekTitikJemput.trim() || !jekTitikTujuan.trim()) {
-      setJekGalat('Mohon lengkapi alamat / patokan jemput dan tujuan.');
+    if (!koordJemputValid || !koordTujuanValid) {
+      setJekGalat('Mohon tentukan titik koordinat penjemputan dan tujuan (via GPS, Peta, atau tempel koordinat).');
       return;
     }
+    const strJemput = `${koordJemputValid.lat.toFixed(6)},${koordJemputValid.lng.toFixed(6)}`;
+    const strTujuan = `${koordTujuanValid.lat.toFixed(6)},${koordTujuanValid.lng.toFixed(6)}`;
     setJekPratinjau({
       referensi: buatKodeReferensi('JEK'),
       layanan: `Zeevanna Jek (${jekModeAktif.nama})`,
       nama: jekNama.trim(),
       kontak: jekKontak.trim(),
-      kecamatan: `${jekKecJemput} → ${jekKecTujuan}`,
-      alamatDetail: `Jemput: ${jekTitikJemput.trim()} | Tujuan: ${jekTitikTujuan.trim()}`,
-      jarak: `${jekJarak} km`,
+      koordJemput: strJemput,
+      koordTujuan: strTujuan,
+      patokanJemput: jekPatokanJemput.trim() || '-',
+      patokanTujuan: jekPatokanTujuan.trim() || '-',
+      kecamatan: `${strJemput} -> ${strTujuan}`,
+      alamatDetail: `Jemput: ${jekPatokanJemput.trim() || strJemput} | Tujuan: ${jekPatokanTujuan.trim() || strTujuan}`,
+      jarak: `${jarakEfektif} km`,
       estimasiTarif: formatRupiah(estimasiTarifJek),
-      catatan: `${jekJarak} km | Est. ${formatRupiah(estimasiTarifJek)} | ${
+      catatan: `${jarakEfektif} km | Est. ${formatRupiah(estimasiTarifJek)} | ${
         jekCatatan.trim() || 'Order Ojek Online Zeevanna'
       }`,
-      zona: 'Zeevanna Jek • Kab. Pandeglang',
+      zona: 'Zeevanna Jek • Koordinat Pandeglang',
       status: 'active',
     });
   };
@@ -551,14 +403,16 @@ const [alamatDetail, setAlamatDetail] = useState('');
       `Ref: ${jekPratinjau.referensi}`,
       `Mode: ${jekPratinjau.layanan}`,
       `Pemesan: ${jekPratinjau.nama} (${jekPratinjau.kontak})`,
-      `Jemput: Kec. ${jekKecJemput} — ${jekTitikJemput}`,
-      `Tujuan: Kec. ${jekKecTujuan} — ${jekTitikTujuan}`,
+      `Titik Jemput: ${jekPratinjau.patokanJemput}`,
+      `Maps Jemput: https://maps.google.com/?q=${jekPratinjau.koordJemput}`,
+      `Titik Tujuan: ${jekPratinjau.patokanTujuan}`,
+      `Maps Tujuan: https://maps.google.com/?q=${jekPratinjau.koordTujuan}`,
       `Estimasi Jarak: ${jekPratinjau.jarak}`,
       `Estimasi Tarif: ${jekPratinjau.estimasiTarif}`,
       `Catatan: ${jekCatatan.trim() || '-'}`,
     ].join('\n');
     return `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(pesan)}`;
-  }, [jekPratinjau, jekKecJemput, jekTitikJemput, jekKecTujuan, jekTitikTujuan, jekCatatan]);
+  }, [jekPratinjau, jekCatatan]);
 
   const tautanDaftarMitraJek = `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
     '*PENDAFTARAN MITRA DRIVER ZEEVANNA JEK*\nNama:\nNo. WA:\nKecamatan Domisili (Pandeglang):\nJenis & Tahun Motor:'
@@ -695,7 +549,7 @@ const [alamatDetail, setAlamatDetail] = useState('');
 
             <div className="zv-field">
               <label className="zv-label" htmlFor="zv-kecamatan">
-                Titik Koordinat (Lat, Lng)
+                Kecamatan (Kab. Pandeglang)
               </label>
               <select
                 id="zv-kecamatan"
@@ -805,294 +659,132 @@ const [alamatDetail, setAlamatDetail] = useState('');
         {tabAktif === 'jek' && (
           <form onSubmit={handleBuatPratinjauJek} noValidate>
             <div className="zv-card-top">
-              <span className="zv-badge-pilot">Ojek Online • Pratinjau</span>
+              <span className="zv-badge-pilot">Ojek Online • Titik Koordinat</span>
               <span className="zv-badge-zone">Tarif Berbasis Jarak</span>
             </div>
-
             <h1 className="zv-heading">Zeevanna Jek Pandeglang</h1>
             <p className="zv-lead">
-              Layanan mobilitas ojek online, antar paket, dan titip belanja di
-              Kabupaten Pandeglang dengan skema tarif transparan berbasis jarak
-              serta settlement harian untuk mitra pengemudi.
+              Tentukan <strong>titik koordinat</strong> penjemputan dan tujuan via GPS, Peta, atau tempel koordinat Google Maps. Jarak dan tarif otomatis terhitung akurat.
             </p>
-
-            <div className="zv-section-label">
-              <span>Pilih Mode Zeevanna Jek</span>
-            </div>
-
+            <div className="zv-section-label"><span>Pilih Mode Zeevanna Jek</span></div>
             <div className="zv-jek-modes">
               {JEK_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`zv-jek-mode ${jekModeId === m.id ? 'selected' : ''}`}
-                  onClick={() => setJekModeId(m.id)}
-                >
+                <button key={m.id} type="button" className={`zv-jek-mode ${jekModeId === m.id ? 'selected' : ''}`} onClick={() => setJekModeId(m.id)}>
                   <strong>{m.nama.replace('Zeevanna ', '')}</strong>
                   <span>{m.ket}</span>
                 </button>
               ))}
             </div>
-
             {jekGalat && <div className="zv-error">{jekGalat}</div>}
-
             <div className="zv-field">
-              <label className="zv-label" htmlFor="zv-jek-nama">
-                Nama Pemesan <span className="zv-req">*</span>
-              </label>
-              <input
-                id="zv-jek-nama"
-                className="zv-input"
-                type="text"
-                placeholder="Contoh: Rina Sari"
-                value={jekNama}
-                onChange={(e) => setJekNama(e.target.value)}
-              />
+              <label className="zv-label" htmlFor="zv-jek-nama">Nama Pemesan <span className="zv-req">*</span></label>
+              <input id="zv-jek-nama" className="zv-input" type="text" placeholder="Contoh: Rina Sari" value={jekNama} onChange={(e) => setJekNama(e.target.value)} />
             </div>
-
             <div className="zv-field">
-              <label className="zv-label" htmlFor="zv-jek-wa">
-                Nomor WhatsApp Aktif <span className="zv-req">*</span>
-              </label>
-              <input
-                id="zv-jek-wa"
-                className="zv-input"
-                type="tel"
-                placeholder="Contoh: 0812xxxxxxxx"
-                value={jekKontak}
-                onChange={(e) => setJekKontak(e.target.value)}
-              />
+              <label className="zv-label" htmlFor="zv-jek-wa">Nomor WhatsApp Aktif <span className="zv-req">*</span></label>
+              <input id="zv-jek-wa" className="zv-input" type="tel" placeholder="Contoh: 0812xxxxxxxx" value={jekKontak} onChange={(e) => setJekKontak(e.target.value)} />
             </div>
-
             <div className="zv-route-card">
-              <div className="zv-route-point">
-                <span className="zv-dot-pickup" />
-                <span>Titik Penjemputan</span>
+              <div className="zv-route-point"><span className="zv-dot-pickup" /><span>Koordinat Penjemputan <span className="zv-req">*</span></span></div>
+              <div className="zv-coord-actions">
+                <button type="button" className="zv-coord-btn" onClick={() => ambilGps('jemput')} disabled={gpsLoading === 'jemput'}>
+                  {gpsLoading === 'jemput' ? 'Mengambil GPS...' : 'GPS Saya'}
+                </button>
+                <button type="button" className="zv-coord-btn" onClick={() => setPetaTarget('jemput')}>Pilih di Peta</button>
               </div>
               <div className="zv-field">
-                <select
-                  className="zv-select"
-                  value={jekKecJemput}
-                  onChange={(e) => setJekKecJemput(e.target.value)}
-                >
-                  {KECAMATAN_PANDEGLANG.map((kec) => (
-                    <option key={kec} value={kec}>Jemput: Kec. {kec}</option>
-                  ))}
-                </select>
+                <input className="zv-input" type="text" placeholder="Koordinat / Link Maps (mis. -6.3084, 106.1067)" value={jekKoordJemput} onChange={(e) => setJekKoordJemput(e.target.value)} />
+                {koordJemputValid && <span className="zv-coord-badge">Titik Valid: {koordJemputValid.lat.toFixed(5)}, {koordJemputValid.lng.toFixed(5)}</span>}
               </div>
-              <input
-                className="zv-input"
-                type="text"
-                placeholder="Patokan jemput (mis. Alun-Alun Pandeglang)"
-                value={jekTitikJemput}
-                onChange={(e) => setJekTitikJemput(e.target.value)}
-              />
-
+              <input className="zv-input" type="text" placeholder="Patokan detail (mis. Depan Gerbang / Rumah cat putih)" value={jekPatokanJemput} onChange={(e) => setJekPatokanJemput(e.target.value)} />
               <div className="zv-divider" />
-
-              <div className="zv-route-point">
-                <span className="zv-dot-drop" />
-                <span>Titik Tujuan Antar</span>
+              <div className="zv-route-point"><span className="zv-dot-drop" /><span>Koordinat Tujuan Antar <span className="zv-req">*</span></span></div>
+              <div className="zv-coord-actions">
+                <button type="button" className="zv-coord-btn" onClick={() => ambilGps('tujuan')} disabled={gpsLoading === 'tujuan'}>
+                  {gpsLoading === 'tujuan' ? 'Mengambil GPS...' : 'GPS Tujuan'}
+                </button>
+                <button type="button" className="zv-coord-btn" onClick={() => setPetaTarget('tujuan')}>Pilih di Peta</button>
               </div>
               <div className="zv-field">
-                <select
-                  className="zv-select"
-                  value={jekKecTujuan}
-                  onChange={(e) => setJekKecTujuan(e.target.value)}
-                >
-                  {KECAMATAN_PANDEGLANG.map((kec) => (
-                    <option key={kec} value={kec}>Tujuan: Kec. {kec}</option>
-                  ))}
-                </select>
+                <input className="zv-input" type="text" placeholder="Koordinat / Link Maps tujuan" value={jekKoordTujuan} onChange={(e) => setJekKoordTujuan(e.target.value)} />
+                {koordTujuanValid && <span className="zv-coord-badge">Titik Valid: {koordTujuanValid.lat.toFixed(5)}, {koordTujuanValid.lng.toFixed(5)}</span>}
               </div>
-              <input
-                className="zv-input"
-                type="text"
-                placeholder="Titik koordinat (mis. -6.3085, 106.1066) atau patokan titik"
-                value={jekTitikTujuan}
-                onChange={(e) => setJekTitikTujuan(e.target.value)}
-              />
+              <input className="zv-input" type="text" placeholder="Patokan tujuan (mis. Pasar Koroncong / RSUD)" value={jekPatokanTujuan} onChange={(e) => setJekPatokanTujuan(e.target.value)} />
             </div>
-
             <div className="zv-fare-box">
               <div className="zv-fare-top">
                 <div>
                   <div className="zv-section-label" style={{ marginBottom: 2 }}>
-                    <span>Estimasi Jarak: {jekJarak} km</span>
+                    <span>{jarakOtomatis ? `Jarak Koordinat: ${jarakEfektif} km` : `Estimasi Jarak: ${jarakEfektif} km`}</span>
                   </div>
-                  <div className="zv-fare-note">{jekModeAktif.nama} • Tarif Berbasis Jarak</div>
+                  <div className="zv-fare-note">
+                    {jarakOtomatis ? `Otomatis dari 2 titik (garis lurus ${jarakOtomatis.lurus} km)` : `${jekModeAktif.nama} • Isi 2 koordinat untuk hitung otomatis`}
+                  </div>
                 </div>
                 <div className="zv-fare-price">{formatRupiah(estimasiTarifJek)}</div>
               </div>
-              <input
-                className="zv-slider"
-                type="range"
-                min="1"
-                max="30"
-                step="1"
-                value={jekJarak}
-                onChange={(e) => setJekJarak(Number(e.target.value))}
-              />
-              <div className="zv-fare-note">
-                Estimasi pratinjau; tarif akhir menyesuaikan jarak rute aktual.
-              </div>
+              {!jarakOtomatis && <input className="zv-slider" type="range" min="1" max="30" step="1" value={jekJarakManual} onChange={(e) => setJekJarakManual(Number(e.target.value))} />}
+              <div className="zv-fare-note">Estimasi pratinjau berbasis jarak • Settlement harian mitra.</div>
             </div>
-
             <div className="zv-field">
-              <label className="zv-label" htmlFor="zv-jek-catatan">
-                Catatan Tambahan (Opsional)
-              </label>
-              <input
-                id="zv-jek-catatan"
-                className="zv-input"
-                type="text"
-                placeholder="Mis. bawa helm ekstra / barang pecah belah"
-                value={jekCatatan}
-                onChange={(e) => setJekCatatan(e.target.value)}
-              />
+              <label className="zv-label" htmlFor="zv-jek-catatan">Catatan Tambahan (Opsional)</label>
+              <input id="zv-jek-catatan" className="zv-input" type="text" placeholder="Mis. bawa helm ekstra / barang pecah belah" value={jekCatatan} onChange={(e) => setJekCatatan(e.target.value)} />
             </div>
-
-            <button type="submit" className="zv-cta">
-              Buat Pratinjau Order Zeevanna Jek
-            </button>
-
+            <button type="submit" className="zv-cta">Buat Pratinjau Order Zeevanna Jek</button>
             {jekPratinjau && (
               <div className="zv-preview-box" role="status">
-                <div className="zv-preview-head">
-                  <div className="zv-preview-title">Pratinjau Zeevanna Jek</div>
-                  <span className="zv-ref-code">{jekPratinjau.referensi}</span>
-                </div>
+                <div className="zv-preview-head"><div className="zv-preview-title">Pratinjau Zeevanna Jek</div><span className="zv-ref-code">{jekPratinjau.referensi}</span></div>
                 <div className="zv-preview-rows">
-                  <div className="zv-preview-row">
-                    <span>Layanan</span>
-                    <strong>{jekPratinjau.layanan}</strong>
-                  </div>
-                  <div className="zv-preview-row">
-                    <span>Rute</span>
-                    <strong>{jekPratinjau.kecamatan}</strong>
-                  </div>
-                  <div className="zv-preview-row">
-                    <span>Jarak & Estimasi</span>
-                    <strong>{jekPratinjau.jarak} • {jekPratinjau.estimasiTarif}</strong>
-                  </div>
+                  <div className="zv-preview-row"><span>Layanan</span><strong>{jekPratinjau.layanan}</strong></div>
+                  <div className="zv-preview-row"><span>Jemput</span><strong>{jekPratinjau.koordJemput}</strong></div>
+                  <div className="zv-preview-row"><span>Tujuan</span><strong>{jekPratinjau.koordTujuan}</strong></div>
+                  <div className="zv-preview-row"><span>Jarak & Estimasi</span><strong>{jekPratinjau.jarak} • {jekPratinjau.estimasiTarif}</strong></div>
                 </div>
                 <div className="zv-preview-actions">
                   {statusKirim && <div className="zv-status-msg">{statusKirim}</div>}
-                  <button
-                    type="button"
-                    className="zv-cta-secondary"
-                    onClick={() => kirimKeGas(jekPratinjau)}
-                    disabled={sedangKirim}
-                  >
+                  <button type="button" className="zv-cta-secondary" onClick={() => kirimKeGas(jekPratinjau)} disabled={sedangKirim}>
                     {sedangKirim ? 'Menyimpan...' : 'Simpan Order ke Sistem Zeevanna'}
                   </button>
-                  <a className="zv-cta-wa" href={tautanWaJek} target="_blank" rel="noreferrer">
-                    Pesan via WhatsApp ({WHATSAPP_TAMPIL})
-                  </a>
+                  <a className="zv-cta-wa" href={tautanWaJek} target="_blank" rel="noreferrer">Pesan via WhatsApp ({WHATSAPP_TAMPIL})</a>
                 </div>
               </div>
             )}
-
             <div className="zv-divider" />
-
             <div className="zv-info-block">
               <h4>Gabung Mitra Pengemudi Zeevanna Jek</h4>
-              <p style={{ marginBottom: 10 }}>
-                Area Kabupaten Pandeglang • Skema penyelesaian (settlement) harian
-                demi menjaga keberlangsungan pendapatan mitra.
-              </p>
-              <a
-                className="zv-cta-secondary"
-                style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
-                href={tautanDaftarMitraJek}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <p style={{ marginBottom: 10 }}>Area Kabupaten Pandeglang • Skema penyelesaian (settlement) harian demi menjaga keberlangsungan pendapatan mitra.</p>
+              <a className="zv-cta-secondary" style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }} href={tautanDaftarMitraJek} target="_blank" rel="noreferrer">
                 Daftar Calon Mitra Driver via WhatsApp
               </a>
             </div>
           </form>
         )}
-
         {tabAktif === 'ruang-santai' && (
           <div>
             <div className="zv-card-top">
               <span className="zv-badge-pilot">Komunitas Pelanggan</span>
               <span className="zv-badge-zone">Zona 1 • Pandeglang</span>
             </div>
-
             <h1 className="zv-heading">Ruang Santai Zeevanna</h1>
-            <RuangSantaiPlayer
-              playlist={playlist}
-              setPlaylist={setPlaylist}
-              currentIndex={currentIndex}
-              setCurrentIndex={setCurrentIndex}
-              isPlaying={isPlaying}
-              setIsPlaying={setIsPlaying}
-              embedUrl={embedUrl}
-              setEmbedUrl={setEmbedUrl}
-              mode={musicMode}
-              setMode={setMusicMode}
-              audioRef={audioRef}
-            />
-            <p className="zv-lead">
-              Pusat informasi pembaruan layanan Zeevanna serta aspirasi prioritas
-              layanan lanjutan bagi pelanggan di Kabupaten Pandeglang.
-            </p>
-
+            <p className="zv-lead">Pusat informasi pembaruan layanan Zeevanna serta aspirasi prioritas layanan lanjutan bagi pelanggan di Kabupaten Pandeglang.</p>
             <div className="zv-info-block">
               <h4>Standar Operasional Pilot Zona 1</h4>
-              <p>
-                Layanan perdana Jasa Setrika dijalankan secara bertahap di
-                Kabupaten Pandeglang dengan validasi data wilayah administratif
-                yang akurat (Zona 1: Pandeglang, Majasari, Karangtanjung, Cadasari, Koroncong, dan Kaduhejo; luar Zona 1 seperti Menes dicatat terpisah sesuai koordinat wilayah, mis. Menes -6.3749, 105.9254).
-              </p>
+              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang dengan validasi data wilayah administratif yang akurat (termasuk Kecamatan Koroncong, Menes, Angsana, dan sekitarnya).</p>
             </div>
-
             <div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
               <p>Tandai layanan yang paling Anda nantikan:</p>
-
               <div className="zv-poll-row">
-                <div>
-                  <strong>Zeevanna Jek</strong>
-                  <div className="zv-gov-role">Ojek online berbasis jarak</div>
-                </div>
-                <button
-                  type="button"
-                  className={`zv-poll-btn ${minatVote.jek ? 'voted' : ''}`}
-                  onClick={() => toggleMinat('jek')}
-                >
-                  {minatVote.jek ? '✓ Diminati' : '+ Minat'}
-                </button>
+                <div><strong>Zeevanna Jek</strong><div className="zv-gov-role">Ojek online berbasis koordinat & jarak</div></div>
+                <button type="button" className={`zv-poll-btn ${minatVote.jek ? 'voted' : ''}`} onClick={() => toggleMinat('jek')}>{minatVote.jek ? '✓ Diminati' : '+ Minat'}</button>
               </div>
-
               <div className="zv-poll-row">
-                <div>
-                  <strong>Cleaning Service</strong>
-                  <div className="zv-gov-role">Perawatan ruang & hunian</div>
-                </div>
-                <button
-                  type="button"
-                  className={`zv-poll-btn ${minatVote.cleaning ? 'voted' : ''}`}
-                  onClick={() => toggleMinat('cleaning')}
-                >
-                  {minatVote.cleaning ? '✓ Diminati' : '+ Minat'}
-                </button>
+                <div><strong>Cleaning Service</strong><div className="zv-gov-role">Perawatan ruang & hunian</div></div>
+                <button type="button" className={`zv-poll-btn ${minatVote.cleaning ? 'voted' : ''}`} onClick={() => toggleMinat('cleaning')}>{minatVote.cleaning ? '✓ Diminati' : '+ Minat'}</button>
               </div>
-
               <div className="zv-poll-row">
-                <div>
-                  <strong>Laundry</strong>
-                  <div className="zv-gov-role">Cuci terkurasi & wangi</div>
-                </div>
-                <button
-                  type="button"
-                  className={`zv-poll-btn ${minatVote.laundry ? 'voted' : ''}`}
-                  onClick={() => toggleMinat('laundry')}
-                >
-                  {minatVote.laundry ? '✓ Diminati' : '+ Minat'}
-                </button>
+                <div><strong>Laundry</strong><div className="zv-gov-role">Cuci terkurasi & wangi</div></div>
+                <button type="button" className={`zv-poll-btn ${minatVote.laundry ? 'voted' : ''}`} onClick={() => toggleMinat('laundry')}>{minatVote.laundry ? '✓ Diminati' : '+ Minat'}</button>
               </div>
             </div>
           </div>
@@ -1104,50 +796,27 @@ const [alamatDetail, setAlamatDetail] = useState('');
               <span className="zv-badge-pilot">Tata Kelola Resmi</span>
               <span className="zv-badge-zone">Roadmap 2026–2041</span>
             </div>
-
             <h1 className="zv-heading">Tim, Tata Kelola & Mitra</h1>
-            <p className="zv-lead">
-              Dibangun dengan tata kelola korporasi yang akuntabel, pemisahan
-              pembukuan operasional yang tegas, serta arah pertumbuhan terukur.
-            </p>
-
-            <div className="zv-section-label">
-              <span>Roadmap Pertumbuhan 2026–2041</span>
-            </div>
-
+            <p className="zv-lead">Dibangun dengan tata kelola korporasi yang akuntabel, pemisahan pembukuan operasional yang tegas, serta arah pertumbuhan terukur.</p>
+            <div className="zv-section-label"><span>Roadmap Pertumbuhan 2026–2041</span></div>
             <div className="zv-roadmap">
               {ROADMAP_STEPS.map((step) => (
-                <div key={step.entitas} className="zv-roadmap-step">
-                  <small>{step.periode}</small>
-                  <strong>{step.entitas}</strong>
-                </div>
+                <div key={step.entitas} className="zv-roadmap-step"><small>{step.periode}</small><strong>{step.entitas}</strong></div>
               ))}
             </div>
-
-            <div className="zv-section-label">
-              <span>Dewan Komisaris & Jajaran Direksi</span>
-            </div>
-
+            <div className="zv-section-label"><span>Dewan Komisaris & Jajaran Direksi</span></div>
             <div className="zv-gov-grid">
               {TATA_KELOLA.map((org) => (
                 <div key={org.nama} className="zv-gov-row">
-                  <div>
-                    <div className="zv-gov-role">{org.peran}</div>
-                    <div className="zv-gov-name">{org.nama}</div>
-                  </div>
+                  <div><div className="zv-gov-role">{org.peran}</div><div className="zv-gov-name">{org.nama}</div></div>
                   <span className="zv-gov-tier">{org.tier}</span>
                 </div>
               ))}
             </div>
-
             <div className="zv-divider" />
-
             <div className="zv-info-block">
               <h4>Kemitraan Zeevanna Jek</h4>
-              <p>
-                Menggunakan tarif berbasis jarak dan penyelesaian (settlement)
-                harian demi menjaga keberlangsungan pendapatan mitra pengemudi.
-              </p>
+              <p>Menggunakan tarif berbasis jarak dan penyelesaian (settlement) harian demi menjaga keberlangsungan pendapatan mitra pengemudi.</p>
             </div>
           </div>
         )}
@@ -1160,31 +829,51 @@ const [alamatDetail, setAlamatDetail] = useState('');
         <div className="zv-footer-sub">Design & development by deskawps</div>
       </footer>
 
+      {petaTarget && (
+        <div className="zv-drawer-backdrop" onClick={() => setPetaTarget(null)}>
+          <div className="zv-drawer" onClick={(e) => e.stopPropagation()}>
+            <div className="zv-card-top">
+              <span className="zv-badge-pilot">{petaTarget === 'jemput' ? 'Pilih Titik Jemput' : 'Pilih Titik Tujuan'}</span>
+              <button type="button" className="zv-chip" onClick={() => setPetaTarget(null)}>Tutup</button>
+            </div>
+            <div className="zv-chips">
+              {TITIK_POPULER.map((t) => (
+                <button
+                  key={t.nama}
+                  type="button"
+                  className="zv-chip"
+                  onClick={() => {
+                    if (petaTarget === 'jemput') setJekKoordJemput(t.koord);
+                    else setJekKoordTujuan(t.koord);
+                    setPetaTarget(null);
+                  }}
+                >
+                  {t.nama}
+                </button>
+              ))}
+            </div>
+            {typeof window !== 'undefined' && !window.L && (
+              <div className="zv-error">Peta sedang dimuat atau koneksi offline. Pilih titik cepat di atas atau tempel koordinat manual.</div>
+            )}
+            <div ref={mapBoxRef} className="zv-map-canvas" />
+            <div className="zv-map-coords">Ketuk peta atau geser pin: {pinSementara.lat.toFixed(6)}, {pinSementara.lng.toFixed(6)}</div>
+            <button type="button" className="zv-cta" onClick={simpanTitikPeta}>Gunakan Titik Koordinat Ini</button>
+          </div>
+        </div>
+      )}
+
       {menuTerbuka && (
         <div className="zv-drawer-backdrop" onClick={() => setMenuTerbuka(false)}>
           <div className="zv-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="zv-card-top">
               <span className="zv-badge-pilot">Profil Proyek • deskawps</span>
-              <button
-                type="button"
-                className="zv-chip"
-                onClick={() => setMenuTerbuka(false)}
-              >
-                Tutup
-              </button>
+              <button type="button" className="zv-chip" onClick={() => setMenuTerbuka(false)}>Tutup</button>
             </div>
             <h2 className="zv-heading">Zeevanna Digital & Service</h2>
-            <p className="zv-lead">
-              Beroperasi dari Kabupaten Pandeglang, Provinsi Banten. Mengusung
-              akurasi data wilayah lokal, tata kelola terpisah dari ASAS Group,
-              dan layanan bertahap mulai dari Jasa Setrika & Zeevanna Jek.
-            </p>
+            <p className="zv-lead">Beroperasi dari Kabupaten Pandeglang, Provinsi Banten. Mengusung akurasi data wilayah lokal, tata kelola terpisah dari ASAS Group, dan layanan bertahap mulai dari Jasa Setrika & Zeevanna Jek.</p>
             <div className="zv-info-block">
               <h4>Super Admin & Pengawasan</h4>
-              <p>
-                Deska Wiata Praja S, S.E. (Abah Deska) — Pengalaman penyusunan
-                Satu Data Indonesia Provinsi Banten (2018).
-              </p>
+              <p>Deska Wiata Praja S, S.E. (Abah Deska) — Pengalaman penyusunan Satu Data Indonesia Provinsi Banten (2018).</p>
             </div>
             <div className="zv-info-block">
               <h4>Layanan Resmi WhatsApp</h4>
@@ -1193,7 +882,6 @@ const [alamatDetail, setAlamatDetail] = useState('');
           </div>
         </div>
       )}
->>>>>>> origin/main
     </div>
   );
 }
