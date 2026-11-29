@@ -961,7 +961,7 @@ export default function App() {
               </div>
             <div className="zv-info-block">
               <h4>Standar Operasional Pilot Zona 1</h4>
-              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang dengan validasi data wilayah administratif yang akurat (termasuk Kecamatan Koroncong, Menes, Angsana, dan sekitarnya).</p>
+              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang di wilayah Kabupaten Pandeglang sebagai bagian dari Pilot Zona 1.</p>
             </div>
             <div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
