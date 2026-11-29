@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /orders/{orderId} {
+      allow read, create: if request.auth != null;
+      allow update, delete: if request.auth != null
+        && (request.auth.token.role == 'superadmin' || request.auth.token.role == 'ops');
+    }
+
+    match /profit_sharing/{docId} {
+      allow read, write: if request.auth != null
+        && (request.auth.token.role == 'superadmin' || request.auth.token.role == 'cfo');
+    }
+
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
