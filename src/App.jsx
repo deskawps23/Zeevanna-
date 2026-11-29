@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
 const WHATSAPP_ADMIN = import.meta.env.VITE_WA_ADMIN || '6285695272863';
@@ -417,6 +417,155 @@ export default function App() {
   const tautanDaftarMitraJek = `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
     '*PENDAFTARAN MITRA DRIVER ZEEVANNA JEK*\nNama:\nNo. WA:\nKecamatan Domisili (Pandeglang):\nJenis & Tahun Motor:'
   )}`;
+
+  const LAGU_SANTAI = useMemo(
+    () => [
+      {
+        id: 'senja-pandeglang',
+        judul: 'Senja di Pandeglang',
+        nuansa: 'Lofi hangat • Teman menunggu santai',
+        tempoMs: 520,
+        akor: [
+          [261.63, 329.63, 392.0, 493.88],
+          [220.0, 261.63, 329.63, 392.0],
+          [174.61, 220.0, 261.63, 349.23],
+          [196.0, 246.94, 293.66, 392.0],
+        ],
+      },
+      {
+        id: 'akustik-lembut',
+        judul: 'Akustik Ruang Santai',
+        nuansa: 'Petikan lembut • Menenangkan pikiran',
+        tempoMs: 440,
+        akor: [
+          [293.66, 369.99, 440.0, 587.33],
+          [246.94, 293.66, 369.99, 493.88],
+          [196.0, 246.94, 293.66, 392.0],
+          [220.0, 277.18, 329.63, 440.0],
+        ],
+      },
+      {
+        id: 'kopi-hujan',
+        judul: 'Kopi & Gerimis Sore',
+        nuansa: 'Ambient tenang • Santai sambil menunggu',
+        tempoMs: 640,
+        akor: [
+          [233.08, 293.66, 349.23, 440.0],
+          [196.0, 233.08, 293.66, 392.0],
+          [155.56, 196.0, 233.08, 311.13],
+          [174.61, 220.0, 261.63, 349.23],
+        ],
+      },
+    ],
+    []
+  );
+
+  const [indeksLagu, setIndeksLagu] = useState(0);
+  const [sedangPutar, setSedangPutar] = useState(false);
+  const [bisuMusik, setBisuMusik] = useState(false);
+  const audioCtxRef = useRef(null);
+  const gainNodeRef = useRef(null);
+  const timerMusikRef = useRef(null);
+  const langkahAkordRef = useRef(0);
+
+  const laguAktif = LAGU_SANTAI[indeksLagu] || LAGU_SANTAI[0];
+
+  const hentikanMusik = useCallback(() => {
+    if (timerMusikRef.current) {
+      clearInterval(timerMusikRef.current);
+      timerMusikRef.current = null;
+    }
+    setSedangPutar(false);
+  }, []);
+
+  const bunyikanAkord = useCallback((frekuensiList) => {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioContextClass();
+      const masterGain = audioCtxRef.current.createGain();
+      masterGain.gain.value = 0.08;
+      masterGain.connect(audioCtxRef.current.destination);
+      gainNodeRef.current = masterGain;
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    const now = ctx.currentTime;
+    frekuensiList.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const noteGain = ctx.createGain();
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.035);
+      noteGain.gain.setValueAtTime(0.0001, now + idx * 0.035);
+      noteGain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.035 + 0.08);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      osc.connect(noteGain);
+      noteGain.connect(gainNodeRef.current);
+      osc.start(now + idx * 0.035);
+      osc.stop(now + 1.5);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (gainNodeRef.current && audioCtxRef.current) {
+      gainNodeRef.current.gain.setTargetAtTime(bisuMusik ? 0.0001 : 0.08, audioCtxRef.current.currentTime, 0.04);
+    }
+  }, [bisuMusik]);
+
+  useEffect(() => {
+    if (timerMusikRef.current) {
+      clearInterval(timerMusikRef.current);
+      timerMusikRef.current = null;
+    }
+    if (!sedangPutar) return undefined;
+
+    const mainkanBerikutnya = () => {
+      const daftarAkord = laguAktif.akor;
+      const akordSaatIni = daftarAkord[langkahAkordRef.current % daftarAkord.length];
+      bunyikanAkord(akordSaatIni);
+      langkahAkordRef.current += 1;
+    };
+
+    mainkanBerikutnya();
+    timerMusikRef.current = setInterval(mainkanBerikutnya, laguAktif.tempoMs * 2);
+
+    return () => {
+      if (timerMusikRef.current) {
+        clearInterval(timerMusikRef.current);
+        timerMusikRef.current = null;
+      }
+    };
+  }, [sedangPutar, laguAktif, bunyikanAkord]);
+
+  useEffect(() => {
+    if (tabAktif !== 'ruang-santai' && sedangPutar) {
+      hentikanMusik();
+    }
+  }, [tabAktif, sedangPutar, hentikanMusik]);
+
+  useEffect(() => {
+    return () => {
+      if (timerMusikRef.current) clearInterval(timerMusikRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== 'closed') {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  const togglePutarMusik = () => {
+    if (sedangPutar) {
+      hentikanMusik();
+    } else {
+      setSedangPutar(true);
+    }
+  };
+
+  const gantiLaguSantai = (arah = 1) => {
+    langkahAkordRef.current = 0;
+    setIndeksLagu((prev) => (prev + arah + LAGU_SANTAI.length) % LAGU_SANTAI.length);
+  };
 
   const toggleMinat = (kunci) => {
     setMinatVote((prev) => ({ ...prev, [kunci]: !prev[kunci] }));
