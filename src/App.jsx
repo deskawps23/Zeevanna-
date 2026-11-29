@@ -423,16 +423,20 @@ export default function App() {
     setSedangKirim(true);
     setStatusKirim('');
     try {
-      if (GAS_ENDPOINT) {
-        await fetch(GAS_ENDPOINT, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
+      if (!GAS_ENDPOINT) {
+        setStatusKirim(
+          `Pratinjau (${payload.referensi}) siap dengan status active (endpoint belum diatur). Lanjutkan pengiriman via tombol WhatsApp di bawah.`
+        );
+        return;
       }
+      await fetch(GAS_ENDPOINT, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
       setStatusKirim(
-        `Data (${payload.referensi}) tercatat dengan status active. Lanjutkan via tombol WhatsApp di bawah.`
+        `Permintaan kirim (${payload.referensi}) berstatus active telah dikirim ke endpoint. Konfirmasi juga via tombol WhatsApp di bawah.`
       );
     } catch {
       setStatusKirim('Koneksi server tertunda. Gunakan tombol WhatsApp di bawah.');
