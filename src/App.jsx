@@ -1112,6 +1112,9 @@ export default function App() {
               Layanan publik yang tampil saat ini fokus pada jasa setrika di Pilot Zona 1 Kabupaten Pandeglang, dilengkapi pratinjau layanan cleaning service, laundry, serta Zeevanna Jek (tarif berbasis jarak dan settlement harian).
             </p>
             <p>Kanal resmi: {WHATSAPP_TAMPIL}</p>
+            <p>
+              Rekrutmen: <strong>{WA_REKRUTMEN_TAMPIL}</strong> &bull; Kasir:{ <strong>{WA_KASIR_TAMPIL}</strong> &bull; Admin: <strong>{WA_KONTAK_ADMIN_TAMPIL}</strong>
+            </p>
           </div>
 
           <div className="zv-info-block">
