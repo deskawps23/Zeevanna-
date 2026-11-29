@@ -183,7 +183,13 @@ export default function RuangSantaiPelanggan({
           <button
             type="button"
             className="zv-music-btn primary"
-            onClick={() => setLaguiAktifStatus && setLaguiAktifStatus((v) => !v)}
+            onClick={() => {
+              if (typeof onTogglePutarMusik === "function") {
+                onTogglePutarMusik();
+              } else if (typeof setLaguAktifStatus === "function") {
+                setLaguAktifStatus((v) => !v);
+              }
+            }}
           >
             Putar / Jeda
           </button>

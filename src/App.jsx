@@ -522,6 +522,7 @@ export default function App() {
   const [indeksLagu, setIndeksLagu] = useState(0);
   const [sedangPutar, setSedangPutar] = useState(false);
   const [bisuMusik, setBisuMusik] = useState(false);
+  const bisuMusikRef = useRef(bisuMusik);
   const audioCtxRef = useRef(null);
   const gainNodeRef = useRef(null);
   const timerMusikRef = useRef(null);
@@ -543,7 +544,7 @@ export default function App() {
     if (!audioCtxRef.current) {
       audioCtxRef.current = new AudioContextClass();
       const masterGain = audioCtxRef.current.createGain();
-      masterGain.gain.value = bisuMusik ? 0.0001 : 0.08;
+      masterGain.gain.value = bisuMusikRef.current ? 0.0001 : 0.08;
       masterGain.connect(audioCtxRef.current.destination);
       gainNodeRef.current = masterGain;
     }
@@ -574,9 +575,10 @@ export default function App() {
       osc.start(waktuMulai);
       osc.stop(waktuSelesai + 0.02);
     });
-  }, [bisuMusik]);
+  }, []);
 
   useEffect(() => {
+    bisuMusikRef.current = bisuMusik;
     if (gainNodeRef.current && audioCtxRef.current) {
       gainNodeRef.current.gain.setTargetAtTime(bisuMusik ? 0.0001 : 0.08, audioCtxRef.current.currentTime, 0.04);
     }
@@ -629,6 +631,19 @@ export default function App() {
     if (sedangPutar) {
       hentikanMusik();
     } else {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
+          audioCtxRef.current = new AudioContextClass();
+          const masterGain = audioCtxRef.current.createGain();
+          masterGain.gain.value = bisuMusikRef.current ? 0.0001 : 0.08;
+          masterGain.connect(audioCtxRef.current.destination);
+          gainNodeRef.current = masterGain;
+        }
+        if (audioCtxRef.current.state === 'suspended') {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+      }
       setSedangPutar(true);
     }
   };
