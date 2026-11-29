@@ -959,6 +959,7 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
             <div className="zv-info-block">
               <h4>Standar Operasional Pilot Zona 1</h4>
               <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang di wilayah Kabupaten Pandeglang sebagai bagian dari Pilot Zona 1.</p>
