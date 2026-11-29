@@ -20,7 +20,7 @@ jobs:
 
       - name: Install dependencies and build
         run: |
-          npm ci
+          npm install --no-audit --no-fund
           npm run build
 
       - name: Verify Zeevanna footer and rules
