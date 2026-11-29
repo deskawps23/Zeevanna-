@@ -1113,7 +1113,7 @@ export default function App() {
             </p>
             <p>Kanal resmi: {WHATSAPP_TAMPIL}</p>
             <p>
-              Rekrutmen: <strong>{WA_REKRUTMEN_TAMPIL}</strong> &bull; Kasir:{ <strong>{WA_KASIR_TAMPIL}</strong> &bull; Admin: <strong>{WA_KONTAK_ADMIN_TAMPIL}</strong>
+              Rekrutmen: <strong>{WA_REKRUTMEN_TAMPIL}</strong> • Kasir:{ <strong>{WA_KASIR_TAMPIL}</strong> • Admin: <strong>{WA_KONTAK_ADMIN_TAMPIL}</strong>
             </p>
           </div>
 
