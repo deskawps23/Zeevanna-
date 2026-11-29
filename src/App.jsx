@@ -20,6 +20,14 @@ const LAYANAN_LIST = [
     ],
   },
   {
+    id: 'jek',
+    nama: 'Zeevanna Jek',
+    status: 'Ojek Online',
+    tipe: 'pratinjau',
+    ket: 'Buka form rute & tarif jarak →',
+    chips: [],
+  },
+  {
     id: 'cleaning',
     nama: 'Cleaning Service',
     status: 'Pratinjau',
@@ -43,18 +51,12 @@ const LAYANAN_LIST = [
       'Layanan Ekspres',
     ],
   },
-  {
-    id: 'jek',
-    nama: 'Zeevanna Jek',
-    status: 'Pratinjau',
-    tipe: 'pratinjau',
-    ket: 'Tarif berbasis jarak',
-    chips: [
-      'Antar Kerja / Sekolah',
-      'Kirim Paket & Dokumen',
-      'Belanja Titip Area Pandeglang',
-    ],
-  },
+];
+
+const JEK_MODES = [
+  { id: 'ride', nama: 'Zeevanna Ride', ket: 'Ojek Penumpang', base: 8000, perKm: 2500 },
+  { id: 'send', nama: 'Zeevanna Send', ket: 'Antar Paket', base: 9000, perKm: 2500 },
+  { id: 'titip', nama: 'Zeevanna Titip', ket: 'Titip Belanja', base: 12000, perKm: 3000 },
 ];
 
 const KECAMATAN_PANDEGLANG = [
@@ -90,9 +92,9 @@ const TATA_KELOLA = [
   { tier: 'Direksi', peran: 'Direktur HRD (CHRO)', nama: 'Odih Junaedi' },
 ];
 
-function buatKodeReferensi() {
+function buatKodeReferensi(prefix = 'PDG') {
   const acak = Math.floor(1000 + Math.random() * 9000);
-  return `ZV-PDG-${acak}`;
+  return `ZV-${prefix}-${acak}`;
 }
 
 function normalisasiWa(nomor) {
@@ -101,6 +103,14 @@ function normalisasiWa(nomor) {
   if (bersih.startsWith('0')) return `62${bersih.slice(1)}`;
   if (bersih.startsWith('62')) return bersih;
   return `62${bersih}`;
+}
+
+function formatRupiah(angka) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(angka);
 }
 
 export default function App() {
@@ -113,6 +123,20 @@ export default function App() {
   const [catatan, setCatatan] = useState('');
   const [galat, setGalat] = useState('');
   const [pratinjau, setPratinjau] = useState(null);
+
+  // State khusus Zeevanna Jek (Ojek Online)
+  const [jekModeId, setJekModeId] = useState('ride');
+  const [jekNama, setJekNama] = useState('');
+  const [jekKontak, setJekKontak] = useState('');
+  const [jekKecJemput, setJekKecJemput] = useState('Pandeglang');
+  const [jekTitikJemput, setJekTitikJemput] = useState('');
+  const [jekKecTujuan, setJekKecTujuan] = useState('Koroncong');
+  const [jekTitikTujuan, setJekTitikTujuan] = useState('');
+  const [jekJarak, setJekJarak] = useState(3);
+  const [jekCatatan, setJekCatatan] = useState('');
+  const [jekGalat, setJekGalat] = useState('');
+  const [jekPratinjau, setJekPratinjau] = useState(null);
+
   const [sedangKirim, setSedangKirim] = useState(false);
   const [statusKirim, setStatusKirim] = useState('');
   const [menuTerbuka, setMenuTerbuka] = useState(false);
@@ -127,6 +151,24 @@ export default function App() {
     [layananId]
   );
 
+  const jekModeAktif = useMemo(
+    () => JEK_MODES.find((m) => m.id === jekModeId) || JEK_MODES[0],
+    [jekModeId]
+  );
+
+  const estimasiTarifJek = useMemo(() => {
+    const ekstraKm = Math.max(0, Number(jekJarak) - 2);
+    return jekModeAktif.base + ekstraKm * jekModeAktif.perKm;
+  }, [jekJarak, jekModeAktif]);
+
+  const pilihLayananKartu = (id) => {
+    if (id === 'jek') {
+      setTabAktif('jek');
+      return;
+    }
+    setLayananId(id);
+  };
+
   const tambahCatatanCepat = (teks) => {
     setCatatan((prev) => {
       if (prev.includes(teks)) return prev;
@@ -138,55 +180,80 @@ export default function App() {
     e.preventDefault();
     setGalat('');
     setStatusKirim('');
-
     if (!nama.trim()) {
       setGalat('Mohon isi nama lengkap atau panggilan Anda.');
       return;
     }
-
     const waBersih = normalisasiWa(kontak);
     if (waBersih.length < 10) {
       setGalat('Mohon masukkan nomor WhatsApp / kontak aktif yang valid.');
       return;
     }
-
     setPratinjau({
-      referensi: buatKodeReferensi(),
+      referensi: buatKodeReferensi('PDG'),
       layanan: layananAktif.nama,
       tipeLayanan: layananAktif.status,
       nama: nama.trim(),
       kontak: kontak.trim(),
-      kontakWa: waBersih,
       kecamatan,
       alamatDetail: alamatDetail.trim() || '-',
       catatan: catatan.trim() || 'Sesuai standar operasional Zeevanna',
       zona: 'Pilot Zona 1 (Kab. Pandeglang)',
       status: 'active',
-      waktu: new Date().toLocaleString('id-ID'),
     });
   };
 
-  const handleKirimSistem = async () => {
-    if (!pratinjau) return;
+  const handleBuatPratinjauJek = (e) => {
+    e.preventDefault();
+    setJekGalat('');
+    setStatusKirim('');
+    if (!jekNama.trim()) {
+      setJekGalat('Mohon isi nama penumpang / pemesan.');
+      return;
+    }
+    if (normalisasiWa(jekKontak).length < 10) {
+      setJekGalat('Mohon isi nomor WhatsApp aktif yang valid.');
+      return;
+    }
+    if (!jekTitikJemput.trim() || !jekTitikTujuan.trim()) {
+      setJekGalat('Mohon lengkapi alamat / patokan jemput dan tujuan.');
+      return;
+    }
+    setJekPratinjau({
+      referensi: buatKodeReferensi('JEK'),
+      layanan: `Zeevanna Jek (${jekModeAktif.nama})`,
+      nama: jekNama.trim(),
+      kontak: jekKontak.trim(),
+      kecamatan: `${jekKecJemput} → ${jekKecTujuan}`,
+      alamatDetail: `Jemput: ${jekTitikJemput.trim()} | Tujuan: ${jekTitikTujuan.trim()}`,
+      jarak: `${jekJarak} km`,
+      estimasiTarif: formatRupiah(estimasiTarifJek),
+      catatan: `${jekJarak} km | Est. ${formatRupiah(estimasiTarifJek)} | ${
+        jekCatatan.trim() || 'Order Ojek Online Zeevanna'
+      }`,
+      zona: 'Zeevanna Jek • Kab. Pandeglang',
+      status: 'active',
+    });
+  };
+
+  const kirimKeGas = async (payload) => {
+    if (!payload) return;
     setSedangKirim(true);
     setStatusKirim('');
-
     try {
       if (GAS_ENDPOINT) {
         await fetch(GAS_ENDPOINT, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(pratinjau),
+          body: JSON.stringify(payload),
         });
       }
       setStatusKirim(
-        `Data kebutuhan (${pratinjau.referensi}) tercatat dengan status active. Silakan klik tombol WhatsApp di bawah untuk konfirmasi langsung.`
+        `Data (${payload.referensi}) tercatat dengan status active. Lanjutkan via tombol WhatsApp di bawah.`
       );
     } catch {
-      setStatusKirim(
-        'Koneksi ke server tertunda. Anda tetap dapat mengirim pratinjau langsung melalui tombol WhatsApp di bawah.'
-      );
+      setStatusKirim('Koneksi server tertunda. Gunakan tombol WhatsApp di bawah.');
     } finally {
       setSedangKirim(false);
     }
@@ -197,16 +264,35 @@ export default function App() {
     const pesan = [
       '*ZEEVANNA DIGITAL & SERVICE*',
       `Ref: ${pratinjau.referensi}`,
-      `Zona: ${pratinjau.zona}`,
       `Layanan: ${pratinjau.layanan} (${pratinjau.tipeLayanan})`,
       `Nama: ${pratinjau.nama}`,
       `Kontak: ${pratinjau.kontak}`,
       `Kecamatan: Kec. ${pratinjau.kecamatan}, Kab. Pandeglang`,
-      `Alamat/Patokan: ${pratinjau.alamatDetail}`,
+      `Alamat: ${pratinjau.alamatDetail}`,
       `Catatan: ${pratinjau.catatan}`,
     ].join('\n');
     return `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(pesan)}`;
   }, [pratinjau]);
+
+  const tautanWaJek = useMemo(() => {
+    if (!jekPratinjau) return '#';
+    const pesan = [
+      '*ORDER ZEEVANNA JEK (OJEK ONLINE)*',
+      `Ref: ${jekPratinjau.referensi}`,
+      `Mode: ${jekPratinjau.layanan}`,
+      `Pemesan: ${jekPratinjau.nama} (${jekPratinjau.kontak})`,
+      `Jemput: Kec. ${jekKecJemput} — ${jekTitikJemput}`,
+      `Tujuan: Kec. ${jekKecTujuan} — ${jekTitikTujuan}`,
+      `Estimasi Jarak: ${jekPratinjau.jarak}`,
+      `Estimasi Tarif: ${jekPratinjau.estimasiTarif}`,
+      `Catatan: ${jekCatatan.trim() || '-'}`,
+    ].join('\n');
+    return `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(pesan)}`;
+  }, [jekPratinjau, jekKecJemput, jekTitikJemput, jekKecTujuan, jekTitikTujuan, jekCatatan]);
+
+  const tautanDaftarMitraJek = `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
+    '*PENDAFTARAN MITRA DRIVER ZEEVANNA JEK*\nNama:\nNo. WA:\nKecamatan Domisili (Pandeglang):\nJenis & Tahun Motor:'
+  )}`;
 
   const toggleMinat = (kunci) => {
     setMinatVote((prev) => ({ ...prev, [kunci]: !prev[kunci] }));
@@ -246,6 +332,13 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={`zv-tab ${tabAktif === 'jek' ? 'active' : ''}`}
+          onClick={() => setTabAktif('jek')}
+        >
+          Zeevanna Jek
+        </button>
+        <button
+          type="button"
           className={`zv-tab ${tabAktif === 'ruang-santai' ? 'active' : ''}`}
           onClick={() => setTabAktif('ruang-santai')}
         >
@@ -274,13 +367,13 @@ export default function App() {
             <h1 className="zv-heading">Kebutuhan Layanan Pelanggan</h1>
             <p className="zv-lead">
               Layanan terkurasi dari Kabupaten Pandeglang. Peluncuran publik awal
-              berfokus pada <strong>Jasa Setrika</strong> demi menjaga kerapian
-              dan ketepatan operasional.
+              berfokus pada <strong>Jasa Setrika</strong>, disertai pratinjau
+              layanan lanjutan termasuk <strong>Zeevanna Jek</strong>.
             </p>
 
             <div className="zv-section-label">
               <span>Pilih Layanan</span>
-              <span className="zv-section-hint">Jasa Setrika aktif penuh</span>
+              <span className="zv-section-hint">Ketuk Zeevanna Jek untuk rute ojek</span>
             </div>
 
             <div className="zv-service-grid">
@@ -289,7 +382,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   className={`zv-service-item ${layananId === item.id ? 'selected' : ''}`}
-                  onClick={() => setLayananId(item.id)}
+                  onClick={() => pilihLayananKartu(item.id)}
                 >
                   <span className={`zv-service-tag ${item.tipe}`}>{item.status}</span>
                   <div className="zv-service-name">{item.nama}</div>
@@ -423,24 +516,15 @@ export default function App() {
 
                 <div className="zv-preview-actions">
                   {statusKirim && <div className="zv-status-msg">{statusKirim}</div>}
-
                   <button
                     type="button"
                     className="zv-cta-secondary"
-                    onClick={handleKirimSistem}
+                    onClick={() => kirimKeGas(pratinjau)}
                     disabled={sedangKirim}
                   >
-                    {sedangKirim
-                      ? 'Menyimpan ke Sistem Zeevanna...'
-                      : 'Simpan ke Sistem Layanan Zeevanna'}
+                    {sedangKirim ? 'Menyimpan...' : 'Simpan ke Sistem Layanan Zeevanna'}
                   </button>
-
-                  <a
-                    className="zv-cta-wa"
-                    href={tautanWhatsApp}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a className="zv-cta-wa" href={tautanWhatsApp} target="_blank" rel="noreferrer">
                     Konfirmasi via WhatsApp ({WHATSAPP_TAMPIL})
                   </a>
                 </div>
@@ -448,6 +532,218 @@ export default function App() {
             )}
           </form>
         )}
+        {tabAktif === 'jek' && (
+          <form onSubmit={handleBuatPratinjauJek} noValidate>
+            <div className="zv-card-top">
+              <span className="zv-badge-pilot">Ojek Online • Pratinjau</span>
+              <span className="zv-badge-zone">Tarif Berbasis Jarak</span>
+            </div>
+
+            <h1 className="zv-heading">Zeevanna Jek Pandeglang</h1>
+            <p className="zv-lead">
+              Layanan mobilitas ojek online, antar paket, dan titip belanja di
+              Kabupaten Pandeglang dengan skema tarif transparan berbasis jarak
+              serta settlement harian untuk mitra pengemudi.
+            </p>
+
+            <div className="zv-section-label">
+              <span>Pilih Mode Zeevanna Jek</span>
+            </div>
+
+            <div className="zv-jek-modes">
+              {JEK_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  className={`zv-jek-mode ${jekModeId === m.id ? 'selected' : ''}`}
+                  onClick={() => setJekModeId(m.id)}
+                >
+                  <strong>{m.nama.replace('Zeevanna ', '')}</strong>
+                  <span>{m.ket}</span>
+                </button>
+              ))}
+            </div>
+
+            {jekGalat && <div className="zv-error">{jekGalat}</div>}
+
+            <div className="zv-field">
+              <label className="zv-label" htmlFor="zv-jek-nama">
+                Nama Pemesan <span className="zv-req">*</span>
+              </label>
+              <input
+                id="zv-jek-nama"
+                className="zv-input"
+                type="text"
+                placeholder="Contoh: Rina Sari"
+                value={jekNama}
+                onChange={(e) => setJekNama(e.target.value)}
+              />
+            </div>
+
+            <div className="zv-field">
+              <label className="zv-label" htmlFor="zv-jek-wa">
+                Nomor WhatsApp Aktif <span className="zv-req">*</span>
+              </label>
+              <input
+                id="zv-jek-wa"
+                className="zv-input"
+                type="tel"
+                placeholder="Contoh: 0812xxxxxxxx"
+                value={jekKontak}
+                onChange={(e) => setJekKontak(e.target.value)}
+              />
+            </div>
+
+            <div className="zv-route-card">
+              <div className="zv-route-point">
+                <span className="zv-dot-pickup" />
+                <span>Titik Penjemputan</span>
+              </div>
+              <div className="zv-field">
+                <select
+                  className="zv-select"
+                  value={jekKecJemput}
+                  onChange={(e) => setJekKecJemput(e.target.value)}
+                >
+                  {KECAMATAN_PANDEGLANG.map((kec) => (
+                    <option key={kec} value={kec}>Jemput: Kec. {kec}</option>
+                  ))}
+                </select>
+              </div>
+              <input
+                className="zv-input"
+                type="text"
+                placeholder="Patokan jemput (mis. Alun-Alun Pandeglang)"
+                value={jekTitikJemput}
+                onChange={(e) => setJekTitikJemput(e.target.value)}
+              />
+
+              <div className="zv-divider" />
+
+              <div className="zv-route-point">
+                <span className="zv-dot-drop" />
+                <span>Titik Tujuan Antar</span>
+              </div>
+              <div className="zv-field">
+                <select
+                  className="zv-select"
+                  value={jekKecTujuan}
+                  onChange={(e) => setJekKecTujuan(e.target.value)}
+                >
+                  {KECAMATAN_PANDEGLANG.map((kec) => (
+                    <option key={kec} value={kec}>Tujuan: Kec. {kec}</option>
+                  ))}
+                </select>
+              </div>
+              <input
+                className="zv-input"
+                type="text"
+                placeholder="Patokan tujuan (mis. Pasar Koroncong / RSUD)"
+                value={jekTitikTujuan}
+                onChange={(e) => setJekTitikTujuan(e.target.value)}
+              />
+            </div>
+
+            <div className="zv-fare-box">
+              <div className="zv-fare-top">
+                <div>
+                  <div className="zv-section-label" style={{ marginBottom: 2 }}>
+                    <span>Estimasi Jarak: {jekJarak} km</span>
+                  </div>
+                  <div className="zv-fare-note">{jekModeAktif.nama} • Tarif Berbasis Jarak</div>
+                </div>
+                <div className="zv-fare-price">{formatRupiah(estimasiTarifJek)}</div>
+              </div>
+              <input
+                className="zv-slider"
+                type="range"
+                min="1"
+                max="30"
+                step="1"
+                value={jekJarak}
+                onChange={(e) => setJekJarak(Number(e.target.value))}
+              />
+              <div className="zv-fare-note">
+                Estimasi pratinjau; tarif akhir menyesuaikan jarak rute aktual.
+              </div>
+            </div>
+
+            <div className="zv-field">
+              <label className="zv-label" htmlFor="zv-jek-catatan">
+                Catatan Tambahan (Opsional)
+              </label>
+              <input
+                id="zv-jek-catatan"
+                className="zv-input"
+                type="text"
+                placeholder="Mis. bawa helm ekstra / barang pecah belah"
+                value={jekCatatan}
+                onChange={(e) => setJekCatatan(e.target.value)}
+              />
+            </div>
+
+            <button type="submit" className="zv-cta">
+              Buat Pratinjau Order Zeevanna Jek
+            </button>
+
+            {jekPratinjau && (
+              <div className="zv-preview-box" role="status">
+                <div className="zv-preview-head">
+                  <div className="zv-preview-title">Pratinjau Zeevanna Jek</div>
+                  <span className="zv-ref-code">{jekPratinjau.referensi}</span>
+                </div>
+                <div className="zv-preview-rows">
+                  <div className="zv-preview-row">
+                    <span>Layanan</span>
+                    <strong>{jekPratinjau.layanan}</strong>
+                  </div>
+                  <div className="zv-preview-row">
+                    <span>Rute</span>
+                    <strong>{jekPratinjau.kecamatan}</strong>
+                  </div>
+                  <div className="zv-preview-row">
+                    <span>Jarak & Estimasi</span>
+                    <strong>{jekPratinjau.jarak} • {jekPratinjau.estimasiTarif}</strong>
+                  </div>
+                </div>
+                <div className="zv-preview-actions">
+                  {statusKirim && <div className="zv-status-msg">{statusKirim}</div>}
+                  <button
+                    type="button"
+                    className="zv-cta-secondary"
+                    onClick={() => kirimKeGas(jekPratinjau)}
+                    disabled={sedangKirim}
+                  >
+                    {sedangKirim ? 'Menyimpan...' : 'Simpan Order ke Sistem Zeevanna'}
+                  </button>
+                  <a className="zv-cta-wa" href={tautanWaJek} target="_blank" rel="noreferrer">
+                    Pesan via WhatsApp ({WHATSAPP_TAMPIL})
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div className="zv-divider" />
+
+            <div className="zv-info-block">
+              <h4>Gabung Mitra Pengemudi Zeevanna Jek</h4>
+              <p style={{ marginBottom: 10 }}>
+                Area Kabupaten Pandeglang • Skema penyelesaian (settlement) harian
+                demi menjaga keberlangsungan pendapatan mitra.
+              </p>
+              <a
+                className="zv-cta-secondary"
+                style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}
+                href={tautanDaftarMitraJek}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Daftar Calon Mitra Driver via WhatsApp
+              </a>
+            </div>
+          </form>
+        )}
+
         {tabAktif === 'ruang-santai' && (
           <div>
             <div className="zv-card-top">
@@ -473,10 +769,21 @@ export default function App() {
 
             <div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
-              <p>
-                Tandai layanan yang paling Anda nantikan agar tim operasional
-                dapat memprioritaskan pembukaan tahap berikutnya:
-              </p>
+              <p>Tandai layanan yang paling Anda nantikan:</p>
+
+              <div className="zv-poll-row">
+                <div>
+                  <strong>Zeevanna Jek</strong>
+                  <div className="zv-gov-role">Ojek online berbasis jarak</div>
+                </div>
+                <button
+                  type="button"
+                  className={`zv-poll-btn ${minatVote.jek ? 'voted' : ''}`}
+                  onClick={() => toggleMinat('jek')}
+                >
+                  {minatVote.jek ? '✓ Diminati' : '+ Minat'}
+                </button>
+              </div>
 
               <div className="zv-poll-row">
                 <div>
@@ -503,20 +810,6 @@ export default function App() {
                   onClick={() => toggleMinat('laundry')}
                 >
                   {minatVote.laundry ? '✓ Diminati' : '+ Minat'}
-                </button>
-              </div>
-
-              <div className="zv-poll-row">
-                <div>
-                  <strong>Zeevanna Jek</strong>
-                  <div className="zv-gov-role">Mobilitas berbasis jarak</div>
-                </div>
-                <button
-                  type="button"
-                  className={`zv-poll-btn ${minatVote.jek ? 'voted' : ''}`}
-                  onClick={() => toggleMinat('jek')}
-                >
-                  {minatVote.jek ? '✓ Diminati' : '+ Minat'}
                 </button>
               </div>
             </div>
@@ -602,7 +895,7 @@ export default function App() {
             <p className="zv-lead">
               Beroperasi dari Kabupaten Pandeglang, Provinsi Banten. Mengusung
               akurasi data wilayah lokal, tata kelola terpisah dari ASAS Group,
-              dan layanan bertahap mulai dari Jasa Setrika di Pilot Zona 1.
+              dan layanan bertahap mulai dari Jasa Setrika & Zeevanna Jek.
             </p>
             <div className="zv-info-block">
               <h4>Super Admin & Pengawasan</h4>
