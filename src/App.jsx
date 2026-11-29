@@ -487,13 +487,13 @@ export default function App() {
     setSedangPutar(false);
   }, []);
 
-  const bunyikanAkord = useCallback((frekuensiList) => {
+  const bunyikanAkord = useCallback((frekuensiList, durasiDetik = 1.2) => {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     if (!audioCtxRef.current) {
       audioCtxRef.current = new AudioContextClass();
       const masterGain = audioCtxRef.current.createGain();
-      masterGain.gain.value = 0.08;
+      masterGain.gain.value = bisuMusik ? 0.0001 : 0.08;
       masterGain.connect(audioCtxRef.current.destination);
       gainNodeRef.current = masterGain;
     }
@@ -502,20 +502,29 @@ export default function App() {
       ctx.resume().catch(() => {});
     }
     const now = ctx.currentTime;
+    const totalDurasi = Math.max(0.45, durasiDetik);
+
     frekuensiList.forEach((freq, idx) => {
+      const jedaPetik = idx * 0.035;
+      const waktuMulai = now + jedaPetik;
+      const waktuPuncak = Math.min(waktuMulai + 0.08, now + totalDurasi * 0.45);
+      const waktuSelesai = Math.max(waktuPuncak + 0.05, now + totalDurasi);
+
       const osc = ctx.createOscillator();
       const noteGain = ctx.createGain();
       osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.035);
-      noteGain.gain.setValueAtTime(0.0001, now + idx * 0.035);
-      noteGain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.035 + 0.08);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      osc.frequency.setValueAtTime(freq, waktuMulai);
+
+      noteGain.gain.setValueAtTime(0.0001, waktuMulai);
+      noteGain.gain.exponentialRampToValueAtTime(0.18, waktuPuncak);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, waktuSelesai);
+
       osc.connect(noteGain);
       noteGain.connect(gainNodeRef.current);
-      osc.start(now + idx * 0.035);
-      osc.stop(now + 1.5);
+      osc.start(waktuMulai);
+      osc.stop(waktuSelesai + 0.02);
     });
-  }, []);
+  }, [bisuMusik]);
 
   useEffect(() => {
     if (gainNodeRef.current && audioCtxRef.current) {
@@ -530,15 +539,18 @@ export default function App() {
     }
     if (!sedangPutar) return undefined;
 
+    const intervalMs = laguAktif.tempoMs * 2;
+    const durasiAkordDetik = (intervalMs / 1000) * 1.15;
+
     const mainkanBerikutnya = () => {
       const daftarAkord = laguAktif.akor;
       const akordSaatIni = daftarAkord[langkahAkordRef.current % daftarAkord.length];
-      bunyikanAkord(akordSaatIni);
+      bunyikanAkord(akordSaatIni, durasiAkordDetik);
       langkahAkordRef.current += 1;
     };
 
     mainkanBerikutnya();
-    timerMusikRef.current = setInterval(mainkanBerikutnya, laguAktif.tempoMs * 2);
+    timerMusikRef.current = setInterval(mainkanBerikutnya, intervalMs);
 
     return () => {
       if (timerMusikRef.current) {
