@@ -215,17 +215,16 @@ export default function App() {
         </main>
 
       <footer
-        <p className="mt-1 tracking-wide opacity-80">
-  zeevanna digital &amp; service
-</p>
-<p className="mt-1 tracking-wide opacity-80">
-  ASAS, Inc. - ASAS group global world
-</p>
-<p className="font-medium">
-  Created design &amp; development by deskawps
-</p>
-      </footer>
-      </div>
-    </div>
-  );
-}
+  className="w-full py-6 px-4 mt-12 border-t text-center text-xs"
+  style={{
+    borderColor: "var(--garis-halus)",
+    color: "var(--teks-utama)",
+  }}
+>
+  <p className="mt-1 tracking-wide opacity-80">
+    Zeevanna digital &amp; service ASAS, inc. - ASAS group global world
+  </p>
+  <p className="font-medium">
+    Design &amp; development by deskawps
+  </p>
+</footer>
