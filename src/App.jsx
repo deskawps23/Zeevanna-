@@ -3,6 +3,15 @@ import './App.css';
 
 const WHATSAPP_ADMIN = import.meta.env.VITE_WA_ADMIN || '6285695272863';
 const WHATSAPP_TAMPIL = '0856-9527-2863';
+
+const WA_REKRUTMEN = import.meta.env.VITE_WA_REKRUTMEN || '6281285526012';
+const WA_REKRUTMEN_TAMPIL = '0812-8552-6012';
+
+const WA_KASIR = import.meta.env.VITE_WA_KASIR || '6283819023700';
+const WA_KASIR_TAMPIL = '0838-1902-3700';
+
+const WA_KONTAK_ADMIN = import.meta.env.VITE_WA_KONTAK_ADMIN || '6285779308809';
+const WA_KONTAK_ADMIN_TAMPIL = '0857-7930-8809';
 const GAS_ENDPOINT = import.meta.env.VITE_GAS_ENDPOINT || '';
 
 const LAYANAN_LIST = [
