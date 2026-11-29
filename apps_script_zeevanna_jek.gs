@@ -40,8 +40,43 @@ function setupZeevannaJekSheets() {
     'status_pencairan'
   ];
 
+  const jekOrderHeaders = [
+    'timestamp',
+    'referensi',
+    'layanan',
+    'nama',
+    'kontak',
+    'koordJemput',
+    'koordTujuan',
+    'patokanJemput',
+    'patokanTujuan',
+    'jarak',
+    'estimasiTarif',
+    'catatan',
+    'zona',
+    'status',
+    'raw_json'
+  ];
+
+  const layananOrderHeaders = [
+    'timestamp',
+    'referensi',
+    'layanan',
+    'tipeLayanan',
+    'nama',
+    'kontak',
+    'kecamatan',
+    'alamatDetail',
+    'catatan',
+    'zona',
+    'status',
+    'raw_json'
+  ];
+
   ensureSheetWithHeaders_(ss, 'Mitra_Driver', driverHeaders);
   ensureSheetWithHeaders_(ss, 'Zeevanna_Jek_Trip', tripHeaders);
+  ensureSheetWithHeaders_(ss, 'Zeevanna_Jek_Order', jekOrderHeaders);
+  ensureSheetWithHeaders_(ss, 'Order_Layanan_Zeevanna', layananOrderHeaders);
 }
 
 function updateZeevannaJekPayoutColumns() {
@@ -85,15 +120,23 @@ function doPost(e) {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const data = JSON.parse(raw);
     const action = String(data.action || '').trim();
+    const referensi = String(data.referensi || '').trim();
 
     if (action === 'register_driver') {
-      const result = handleDriverRegistration_(data);
-      return jsonResponse_(result);
+      return jsonResponse_(handleDriverRegistration_(data));
+    }
+
+    if (referensi.indexOf('JEK-') === 0 || (data.koordJemput && data.koordTujuan)) {
+      return jsonResponse_(handleJekOrder_(data, raw));
+    }
+
+    if (referensi.indexOf('PDG-') === 0 || data.tipeLayanan || data.layanan) {
+      return jsonResponse_(handleLayananOrder_(data, raw));
     }
 
     return jsonResponse_({
       ok: false,
-      message: 'Aksi tidak dikenali: ' + action
+      message: 'Payload atau aksi tidak dikenali: ' + (action || referensi || 'kosong')
     });
   } catch (err) {
     return jsonResponse_({
@@ -101,6 +144,73 @@ function doPost(e) {
       message: err && err.message ? err.message : String(err)
     });
   }
+}
+
+function handleJekOrder_(data, raw) {
+  setupZeevannaJekSheets();
+  const ss = getZvnSpreadsheet_();
+  const sh = ss.getSheetByName('Zeevanna_Jek_Order');
+  const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+  const timestamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+  const status = String(data.status || 'active').trim().toLowerCase() === 'active' ? 'active' : String(data.status || 'active').trim();
+
+  sh.appendRow([
+    timestamp,
+    String(data.referensi || '').trim(),
+    String(data.layanan || '').trim(),
+    String(data.nama || '').trim(),
+    String(data.kontak || '').trim(),
+    String(data.koordJemput || '').trim(),
+    String(data.koordTujuan || '').trim(),
+    String(data.patokanJemput || '-').trim(),
+    String(data.patokanTujuan || '-').trim(),
+    String(data.jarak || '').trim(),
+    String(data.estimasiTarif || '').trim(),
+    String(data.catatan || '').trim(),
+    String(data.zona || 'Zeevanna Jek • Koordinat Pandeglang').trim(),
+    status,
+    raw
+  ]);
+
+  return {
+    ok: true,
+    sheet: 'Zeevanna_Jek_Order',
+    referensi: String(data.referensi || '').trim(),
+    status: status,
+    message: 'Order Zeevanna Jek berhasil dicatat.'
+  };
+}
+
+function handleLayananOrder_(data, raw) {
+  setupZeevannaJekSheets();
+  const ss = getZvnSpreadsheet_();
+  const sh = ss.getSheetByName('Order_Layanan_Zeevanna');
+  const tz = Session.getScriptTimeZone() || 'Asia/Jakarta';
+  const timestamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm:ss');
+  const status = String(data.status || 'active').trim().toLowerCase() === 'active' ? 'active' : String(data.status || 'active').trim();
+
+  sh.appendRow([
+    timestamp,
+    String(data.referensi || '').trim(),
+    String(data.layanan || '').trim(),
+    String(data.tipeLayanan || '').trim(),
+    String(data.nama || '').trim(),
+    String(data.kontak || '').trim(),
+    String(data.kecamatan || '').trim(),
+    String(data.alamatDetail || '-').trim(),
+    String(data.catatan || '').trim(),
+    String(data.zona || 'Pilot Zona 1 (Kab. Pandeglang)').trim(),
+    status,
+    raw
+  ]);
+
+  return {
+    ok: true,
+    sheet: 'Order_Layanan_Zeevanna',
+    referensi: String(data.referensi || '').trim(),
+    status: status,
+    message: 'Order layanan Zeevanna berhasil dicatat.'
+  };
 }
 
 function handleDriverRegistration_(data) {
