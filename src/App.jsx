@@ -1017,9 +1017,9 @@ export default function App() {
 
       <footer className="zv-footer">
         <div className="zv-footer-main">
-          Zeevanna digital & service ASAS, inc. - ASAS group global world
+          Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world
         </div>
-        <div className="zv-footer-sub">Design & development by deskawps</div>
+        <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
 
       {petaTarget && (
