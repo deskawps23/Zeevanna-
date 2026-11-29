@@ -41,8 +41,5 @@ jobs:
           curl -sfS -X POST "$VERCEL_DEPLOY_HOOK_URL"
           echo ""
           echo "Vercel deploy hook berhasil dipicu."
-        if: env.VERCEL_DEPLOY_HOOK_URL != ''
-        env:
-          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
         run: |
           curl -X POST "$VERCEL_DEPLOY_HOOK_URL"
