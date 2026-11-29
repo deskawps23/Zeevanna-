@@ -624,6 +624,20 @@ export default function App() {
         >
           Tim & Mitra
         </button>
+        <button
+          type="button"
+          className={`zv-tab ${tabAktif === 'layanan-pelanggan' ? 'active' : ''}`}
+          onClick={() => setTabAktif('layanan-pelanggan')}
+        >
+          Layanan Pelanggan
+        </button>
+        <button
+          type="button"
+          className={`zv-tab ${tabAktif === 'compliance' ? 'active' : ''}`}
+          onClick={() => setTabAktif('compliance')}
+        >
+          Compliance
+        </button>
       </nav>
 
       <main className="zv-card">
@@ -1072,6 +1086,77 @@ export default function App() {
               <h4>Layanan Resmi WhatsApp</h4>
               <p>{WHATSAPP_TAMPIL}</p>
             </div>
+          </div>
+        </div>
+      )}
+      {tabAktif === 'layanan-pelanggan' && (
+        <div>
+          <div className="zv-card-top">
+            <span className="zv-badge-pilot">Pusat Bantuan</span>
+            <span className="zv-badge-zone">Pilot Zona 1 Pandeglang</span>
+          </div>
+          <h1 className="zv-heading">Layanan Pelanggan</h1>
+
+          <div className="zv-info-block">
+            <h4>Informasi &amp; Bantuan Layanan</h4>
+            <p>
+              Layanan publik yang tampil saat ini fokus pada jasa setrika di Pilot Zona 1 Kabupaten Pandeglang, dilengkapi pratinjau layanan cleaning service, laundry, serta Zeevanna Jek (tarif berbasis jarak dan settlement harian).
+            </p>
+            <p>Kanal resmi: {WHATSAPP_TAMPIL}</p>
+          </div>
+
+          <div className="zv-info-block">
+            <h4>Pengaduan</h4>
+            <p>
+              Sampaikan kendala layanan, pengiriman, atau kemitraan melalui kanal resmi {WHATSAPP_TAMPIL} dengan mencantumkan nomor referensi seperti <code>{buatKodeReferensi('PDG')}</code>.
+            </p>
+            <p>
+              Untuk rujukan aturan dan ketentuan berlaku, buka tab <strong>Compliance</strong>.
+            </p>
+          </div>
+
+          <div className="zv-info-block">
+            <h4>FAQ (Pertanyaan Umum)</h4>
+            <p>
+              <strong>Wilayah layanan:</strong> Tahap awal berfokus di Zona 1 Kabupaten Pandeglang sebelum diperluas secara bertahap.
+            </p>
+            <p>
+              <strong>Zeevanna Jek:</strong> Menggunakan skema tarif berbasis jarak dengan penyelesaian (settlement) harian.
+            </p>
+            <p>
+              <strong>Penanganan keluhan:</strong> Sertakan detail lokasi, waktu kejadian, serta nomor kontak aktif agar proses verifikasi lebih cepat.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {tabAktif === 'compliance' && (
+        <div>
+          <div className="zv-card-top">
+            <span className="zv-badge-pilot">Kepatuhan &amp; Tata Kelola</span>
+            <span className="zv-badge-zone">Publik Terbatas</span>
+          </div>
+          <h1 className="zv-heading">Compliance</h1>
+
+          <div className="zv-info-block">
+            <h4>Dasar Hukum</h4>
+            <p>
+              Penyelenggaraan layanan, transaksi/sistem elektronik, perlindungan konsumen, serta tata kelola entitas usaha mengacu pada ketentuan peraturan perundang-undangan yang berlaku di Indonesia.
+            </p>
+          </div>
+
+          <div className="zv-info-block">
+            <h4>Tata Kelola &amp; Kebijakan</h4>
+            <p>
+              Struktur tata kelola menjalankan pemisahan peran Dewan Komisaris dan Direksi serta pencatatan administrasi yang tertib. Rincian persentase bagi hasil bersifat internal dan tidak ditampilkan ke publik (hanya untuk Super Admin dan CFO).
+            </p>
+          </div>
+
+          <div className="zv-info-block">
+            <h4>Lainnya (dll)</h4>
+            <p>
+              Pengembangan fitur dan cakupan wilayah dilakukan secara bertahap sesuai kesiapan operasional dan administrasi.
+            </p>
           </div>
         </div>
       )}
