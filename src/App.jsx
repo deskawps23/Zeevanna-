@@ -1,3 +1,4 @@
+import RuangSantaiPlayer from './components/RuangSantaiPlayer';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
@@ -1016,54 +1017,21 @@ export default function App() {
             </div>
             <h1 className="zv-heading">Ruang Santai Zeevanna</h1>
             <p className="zv-lead">Pusat informasi pembaruan layanan Zeevanna serta aspirasi prioritas layanan lanjutan bagi pelanggan di Kabupaten Pandeglang.</p>
-              <div className="zv-music-card" aria-label="Pemutar Musik Ruang Santai">
-                <div className="zv-music-top">
-                  <div>
-                    <div className="zv-music-tag">Sambil Menunggu • Dengar Musik</div>
-                    <div className="zv-music-title">{laguAktif.judul}</div>
-                    <div className="zv-music-sub">{laguAktif.nuansa}</div>
-                  </div>
-                  <span className={`zv-music-status ${sedangPutar ? 'playing' : ''}`}>
-                    {sedangPutar ? (bisuMusik ? 'Dibisukan' : 'Sedang Diputar') : 'Siap Diputar'}
-                  </span>
-                </div>
-                <div className="zv-music-tracks">
-                  {LAGU_SANTAI.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`zv-music-chip ${idx === indeksLagu ? 'active' : ''}`}
-                      onClick={() => {
-                        langkahAkordRef.current = 0;
-                        setIndeksLagu(idx);
-                        setSedangPutar(true);
-                      }}
-                    >
-                      {item.judul}
-                    </button>
-                  ))}
-                </div>
-                <div className="zv-music-controls">
-                  <button type="button" className="zv-music-btn primary" onClick={togglePutarMusik}>
-                    {sedangPutar ? 'Jeda Musik' : 'Putar Musik'}
-                  </button>
-                  <button type="button" className="zv-music-btn" onClick={() => gantiLaguSantai(1)}>
-                    Lagu Berikutnya
-                  </button>
-                  <button
-                    type="button"
-                    className={`zv-music-btn ${bisuMusik ? 'muted' : ''}`}
-                    onClick={() => setBisuMusik((prev) => !prev)}
-                  >
-                    {bisuMusik ? 'Nyalakan Suara' : 'Bisukan'}
-                  </button>
-                </div>
-              </div>
-
-            <div className="zv-info-block">
-              <h4>Standar Operasional Pilot Zona 1</h4>
-              <p>Layanan perdana Jasa Setrika dijalankan secara bertahap di Kabupaten Pandeglang sebagai bagian dari Pilot Zona 1.</p>
-            </div>
+              <RuangSantaiPlayer
+                laguAktif={laguAktif}
+                daftarLagu={LAGU_SANTAI}
+                indeksLagu={indeksLagu}
+                sedangPutar={sedangPutar}
+                bisuMusik={bisuMusik}
+                onPilihLagu={(idx) => {
+                  langkahAkordRef.current = 0;
+                  setIndeksLagu(idx);
+                  setSedangPutar(true);
+                }}
+                onTogglePutar={togglePutarMusik}
+                onGantiLagu={gantiLaguSantai}
+                onToggleBisu={() => setBisuMusik((prev) => !prev)}
+              />
             <div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
               <p>Tandai layanan yang paling Anda nantikan:</p>
