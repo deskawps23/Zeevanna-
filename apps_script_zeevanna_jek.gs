@@ -282,3 +282,20 @@ function setupRekapInternalKeuangan() {
   sh.getRange(2, 13, maxRows, 1).setNumberFormat('#,##0');
   sh.getRange(2, 16, maxRows, 1).setNumberFormat('#,##0');
 }
+function setupRekapHarianBulanan() {
+  const ss = getZvnSpreadsheet_();
+  const sh = ensureSheetWithHeaders_(ss, 'Rekap_Harian_Bulanan', []);
+  sh.clear();
+  sh.getRange(1,1,1,11).setValues([["tanggal_harian","pendapatan_kotor_harian","nominal_mitra_harian","nominal_kas_zeevanna_harian","mutasi_setoran_transfer_harian","","bulan_awal","pendapatan_kotor_bulanan","nominal_mitra_bulanan","nominal_kas_zeevanna_bulanan","mutasi_setoran_transfer_bulanan"]]);
+  const dList = Array.from({length:31},(_,i)=>[new Date(2026,10,1+i)]);
+  const mList = Array.from({length:12},(_,m)=>[new Date(2026,m,1)]);
+  sh.getRange(2,1,31,1).setValues(dList);
+  sh.getRange(2,7,12,1).setValues(mList);
+  for(let r=2;r<=32;r++){['B','C','D','E'].forEach(c=>sh.getRange(c+r).setFormula(`=SUMIFS(Rekap_Internal_Keuangan!$${{B:'G',C:'K',D:'M',E:'P'}[c]}$2:$${{B:'G',C:'K',D:'M',E:'P'}[c]},Rekap_Internal_Keuangan!$B$2:$B,">="&INT($A${r}),Rekap_Internal_Keuangan!$B$2:$B,"<"&INT($A${r})+1,Rekap_Internal_Keuangan!$F$2:$F,"<>batal")`));}
+  for(let r=2;r<=13;r++){['H','I','J','K'].forEach(c=>sh.getRange(c+r).setFormula(`=SUMIFS(Rekap_Internal_Keuangan!$${{H:'G',I:'K',J:'M',K:'P'}[c]}$2:$${{H:'G',I:'K',J:'M',K:'P'}[c]},Rekap_Internal_Keuangan!$B$2:$B,">="&EOMONTH($G${r},-1)+1,Rekap_Internal_Keuangan!$B$2:$B,"<="&EOMONTH($G${r},0),Rekap_Internal_Keuangan!$F$2:$F,"<>batal")`));}
+  sh.getRange(2,1,31,1).setNumberFormat('yyyy-mm-dd');
+  sh.getRange(2,2,31,4).setNumberFormat('#,##0');
+  sh.getRange(2,7,12,1).setNumberFormat('yyyy-mm');
+  sh.getRange(2,8,12,4).setNumberFormat('#,##0');
+  sh.setFrozenRows(1);
+}
