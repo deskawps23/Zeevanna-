@@ -130,11 +130,14 @@ function formatRupiah(angka) {
 
 function parseKoordinat(teks) {
   if (!teks) return null;
-  const match = String(teks).match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
+  const raw = decodeURIComponent(String(teks));
+  const pinMatch = raw.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+  const match = pinMatch || raw.match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);
   if (!match) return null;
   const lat = parseFloat(match[1]);
   const lng = parseFloat(match[2]);
-  if (lat < -11 || lat > 6 || lng < 95 || lng > 141) return null;
+  // Batas wilayah operasional Kabupaten Pandeglang & sekitarnya
+  if (lat < -6.95 || lat > -6.10 || lng < 105.10 || lng > 106.35) return null;
   return { lat, lng };
 }
 
@@ -341,7 +344,11 @@ export default function App() {
       return;
     }
     if (!koordJemputValid || !koordTujuanValid) {
-      setJekGalat('Mohon tentukan titik koordinat penjemputan dan tujuan (via GPS, Peta, atau tempel koordinat).');
+      setJekGalat('Mohon tentukan titik koordinat valid di wilayah Kab. Pandeglang (via GPS, Peta, atau tempel link Maps).');
+      return;
+    }
+    if (jarakOtomatis && jarakOtomatis.lurus < 0.05) {
+      setJekGalat('Titik penjemputan dan tujuan terlalu dekat atau sama. Silakan geser salah satu pin.');
       return;
     }
     const strJemput = `${koordJemputValid.lat.toFixed(6)},${koordJemputValid.lng.toFixed(6)}`;
