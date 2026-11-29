@@ -41,5 +41,3 @@ jobs:
           curl -sfS -X POST "$VERCEL_DEPLOY_HOOK_URL"
           echo ""
           echo "Vercel deploy hook berhasil dipicu."
-        run: |
-          curl -X POST "$VERCEL_DEPLOY_HOOK_URL"
