@@ -1088,10 +1088,6 @@ export default function App() {
         )}
       </main>
 
-      <footer className="zv-footer">
-        <div className="zv-footer-main">created design &amp; development by deskawps Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world</div>
-      </footer>
-
       {petaTarget && (
         <div className="zv-drawer-backdrop" onClick={() => setPetaTarget(null)}>
           <div className="zv-drawer" onClick={(e) => e.stopPropagation()}>
@@ -1231,7 +1227,9 @@ export default function App() {
         </div>
       )}
       <footer className="zv-footer">
-        created design &amp; development by deskawps Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world
+        <div className="zv-footer-main">Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world</div>
+        <div className="zv-footer-sub"><a href="URL_WEBAPP_ASAS" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
+        <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
     </div>
   );
