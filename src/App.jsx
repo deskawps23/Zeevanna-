@@ -1228,7 +1228,7 @@ export default function App() {
       )}
       <footer className="zv-footer">
         <div className="zv-footer-main">Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world</div>
-        <div className="zv-footer-sub"><a href="https://deskawps-70537.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
+        <div className="zv-footer-sub"><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
     </div>
