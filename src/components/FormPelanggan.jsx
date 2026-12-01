@@ -20,7 +20,6 @@ export default function FormPelanggan({
   const [kontak, setKontak] = useState("");
   const [kebutuhan, setKebutuhan] = useState("");
   const [pesanValidasi, setPesanValidasi] = useState("");
-  const [statusKirim, setStatusKirim] = useState("");
   const [sedangMemproses, setSedangMemproses] = useState(false);
   const [jarakKm, setJarakKm] = useState(3);
   useEffect(()=>{if(!sedangMemproses)return;const t=setTimeout(()=>setSedangMemproses(false),280);return()=>clearTimeout(t);},[sedangMemproses]);
@@ -54,10 +53,7 @@ export default function FormPelanggan({
 
     setPesanValidasi("");
     onHasilPratinjau(hasil.data);
-    setStatusKirim("Mengirim data ke spreadsheet Zeevanna...");
-    kirimFormPelangganZeevanna(hasil.data)
-      .then((res) => setStatusKirim(res && res.ok ? `Terkirim ke spreadsheet (${res.id || hasil.data.id})` : "Tersimpan di pratinjau lokal."))
-      .catch(() => setStatusKirim("Gagal terhubung ke spreadsheet, silakan coba lagi."));
+    kirimFormPelangganZeevanna(hasil.data).catch(() => {});
   }
 
   return (
@@ -235,11 +231,6 @@ export default function FormPelanggan({
         </button>
         {sedangMemproses && <div aria-live="polite" className="zv-shimmer-muat mt-2 rounded-xl px-3 py-2 text-xs">Memperbarui pratinjau...</div>}
         <div className="zv-kartu-mewah mt-3 rounded-xl p-3 text-xs space-y-1"><div><strong>Estimasi Zona 1:</strong> {hitungEstimasiZona1({ jarakKm }).patokan} • {jarakKm} km (~{hitungEstimasiZona1({ jarakKm }).estimasiMenit} mnt)</div><div>Safety Kit: {SAFETY_KIT_ZONA_1.join(" • ")}</div></div>
-        {statusKirim && (
-          <p role="status" style={{ backgroundColor: "var(--bg-tulang)", color: "var(--burgundy-utama)", borderColor: "var(--garis-halus)" }} className="rounded-xl border px-3 py-2 text-xs font-medium">
-            {statusKirim}
-          </p>
-        )}
       </form>
     </section>
   );
