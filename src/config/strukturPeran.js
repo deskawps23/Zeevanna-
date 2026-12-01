@@ -11,6 +11,7 @@ export function validasiWilayahZona1(teksWilayah = "") {
   const normal = String(teksWilayah).trim().toLowerCase();
   return KECAMATAN_ZONA_1.some((kec) => normal.includes(kec));
 }
+
 export const MODE_UTAMA = {
   PELANGGAN: "pelanggan",
   TIM_MITRA: "tim_mitra",
@@ -20,7 +21,23 @@ export const KATEGORI_PERAN = {
   PELANGGAN: "pelanggan",
   STAF_TIM: "staf_tim",
   MITRA: "mitra",
+  DESAIN_UI: "desain_ui",
 };
+
+export const TIM_PENGEMBANG_UI = [
+  {
+    id: "super-admin",
+    nama: "Deska Wiata Praja S, S.E.",
+    peran: "Super Admin & Arsitek Utama",
+    akses: "penuh",
+  },
+  {
+    id: "ui-designer-pavel",
+    nama: "Pavel",
+    peran: "UI/UX & Frontend Designer",
+    akses: "tampilan_ui",
+  },
+];
 
 export function buatMetadataDasar(mode, peran) {
   const adalahPelanggan = mode === MODE_UTAMA.PELANGGAN;
@@ -28,11 +45,9 @@ export function buatMetadataDasar(mode, peran) {
     ? KATEGORI_PERAN.PELANGGAN
     : peran === KATEGORI_PERAN.MITRA
     ? KATEGORI_PERAN.MITRA
-return {
-  ok: false,
-  pesan:
-    "Wilayah harus termasuk Zona 1 (Pandeglang, Majasari, Karangtanjung, Cadasari, Koroncong, atau Kaduhejo).",
-  data: null,
+    : peran === KATEGORI_PERAN.DESAIN_UI
+    ? KATEGORI_PERAN.DESAIN_UI
+    : KATEGORI_PERAN.STAF_TIM;
 
   return {
     tipe_pendaftar: adalahPelanggan ? MODE_UTAMA.PELANGGAN : MODE_UTAMA.TIM_MITRA,
@@ -50,14 +65,6 @@ export function susunPayloadPratinjau({ mode, peran, nama, kontak, isianUtama })
     return {
       ok: false,
       pesan: "Nama perlu diisi terlebih dahulu.",
-if (peran === KATEGORI_PERAN.MITRA && !validasiWilayahZona1(isianBersih)) {
-  return {
-    ok: false,
-    pesan:
-      "Wilayah Zona 1 harus mencakup Pandeglang, Majasari, Karangtanjung, Cadasari, Koroncong, atau Kaduhejo.",
-    data: null,
-  };
-}
       data: null,
     };
   }
@@ -81,6 +88,15 @@ if (peran === KATEGORI_PERAN.MITRA && !validasiWilayahZona1(isianBersih)) {
     return {
       ok: false,
       pesan: pesanIsian,
+      data: null,
+    };
+  }
+
+  if (peran === KATEGORI_PERAN.MITRA && !validasiWilayahZona1(isianBersih)) {
+    return {
+      ok: false,
+      pesan:
+        "Wilayah Zona 1 harus mencakup Pandeglang, Majasari, Karangtanjung, Cadasari, Koroncong, atau Kaduhejo.",
       data: null,
     };
   }

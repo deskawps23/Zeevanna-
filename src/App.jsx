@@ -1,3 +1,5 @@
+import DeskawpsRadio from "./components/DeskawpsRadio";
+import PromoInfoPanel from './components/PromoInfoPanel';
 import RuangSantaiPlayer from './components/RuangSantaiPlayer';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
@@ -201,6 +203,7 @@ function hitungJarakKoordinat(p1, p2) {
 }
 
 export default function App() {
+  const [showDeskawpsRadio, setShowDeskawpsRadio] = React.useState(false);
   const [tabAktif, setTabAktif] = useState('kebutuhan');
   const [layananId, setLayananId] = useState('setrika');
   const [nama, setNama] = useState('');
@@ -488,7 +491,7 @@ export default function App() {
       {
         id: 'senja-pandeglang',
         judul: 'Senja di Pandeglang',
-        nuansa: 'Lofi hangat • Teman menunggu santai',
+        nuansa: 'Band bebas royalti • Teman menunggu',
         tempoMs: 520,
         akor: [
           [261.63, 329.63, 392.0, 493.88],
@@ -1022,22 +1025,7 @@ export default function App() {
             </div>
             <h1 className="zv-heading">Ruang Santai Zeevanna</h1>
             <p className="zv-lead">Pusat informasi pembaruan layanan Zeevanna serta aspirasi prioritas layanan lanjutan bagi pelanggan di Kabupaten Pandeglang.</p>
-              <RuangSantaiPlayer
-                laguAktif={laguAktif}
-                daftarLagu={LAGU_SANTAI}
-                indeksLagu={indeksLagu}
-                sedangPutar={sedangPutar}
-                bisuMusik={bisuMusik}
-                onPilihLagu={(idx) => {
-                  langkahAkordRef.current = 0;
-                  setIndeksLagu(idx);
-                  setSedangPutar(true);
-                }}
-                onTogglePutar={togglePutarMusik}
-                onGantiLagu={gantiLaguSantai}
-                onToggleBisu={() => setBisuMusik((prev) => !prev)}
-              />
-            <div className="zv-info-block">
+              <DeskawpsRadio /><div className="zv-info-block">
               <h4>Prioritas Layanan Lanjutan (Dukung Pratinjau)</h4>
               <p>Tandai layanan yang paling Anda nantikan:</p>
               <div className="zv-poll-row">
@@ -1205,6 +1193,7 @@ export default function App() {
           <h1 className="zv-heading">Compliance</h1>
 
           <div className="zv-info-block">
+            <p><strong>NIB (Nomor Induk Berusaha):</strong> 0201220008585 — Legalitas layanan Zeevanna digital &amp; service (terpisah dari ASAS group).</p>
             <h4>Dasar Hukum</h4>
             <p>
               Penyelenggaraan layanan, transaksi/sistem elektronik, perlindungan konsumen, serta tata kelola entitas usaha mengacu pada ketentuan peraturan perundang-undangan yang berlaku di Indonesia.
@@ -1224,6 +1213,7 @@ export default function App() {
               Pengembangan fitur dan cakupan wilayah dilakukan secara bertahap sesuai kesiapan operasional dan administrasi.
             </p>
           </div>
+          <PromoInfoPanel />
         </div>
       )}
       <footer className="zv-footer">

@@ -109,3 +109,20 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+:root {
+  --zv-burgundy: #5b142c;
+  --zv-burgundy-dark: #420b1f;
+  --zv-pink: #d97c96;
+  --zv-pink-soft: #f7e4ea;
+  --zv-lilac-soft: #ede6f2;
+  --zv-ivory: #faf6f2;
+  --zv-card: #fffdfb;
+  --zv-gray-border: #dfd8d3;
+  --zv-text-main: #2c2227;
+  --zv-text-muted: #7a7276;
+}
+body {
+  background-color: var(--zv-ivory);
+  color: var(--zv-text-main);
+}
