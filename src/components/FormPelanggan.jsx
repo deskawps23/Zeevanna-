@@ -1,3 +1,4 @@
+import { kirimFormPelangganZeevanna } from "../config/kirimSpreadsheetZeevanna";
 import { useEffect, useState } from "react";
 import { SAFETY_KIT_ZONA_1, hitungEstimasiZona1 } from "../config/operasionalFormUi";
 import { susunPayloadPratinjau } from "../config/strukturPeran";
@@ -15,10 +16,10 @@ export default function FormPelanggan({
   onBukaRuangSantai,
   onHasilPratinjau,
 }) {
-  const [nama, setNama] = useState(""); const [sedangMemproses, setSedangMemproses] = useState(false); const [jarakKm, setJarakKm] = useState(3);
-  const [kontak, setKontak] = useState(""); const [sedangMemproses, setSedangMemproses] = useState(false); const [jarakKm, setJarakKm] = useState(3);
-  const [kebutuhan, setKebutuhan] = useState(""); const [sedangMemproses, setSedangMemproses] = useState(false); const [jarakKm, setJarakKm] = useState(3);
-  const [pesanValidasi, setPesanValidasi] = useState(""); const [sedangMemproses, setSedangMemproses] = useState(false); const [jarakKm, setJarakKm] = useState(3);
+  const [nama, setNama] = useState("");
+  const [kontak, setKontak] = useState("");
+  const [kebutuhan, setKebutuhan] = useState("");
+  const [pesanValidasi, setPesanValidasi] = useState("");
   const [sedangMemproses, setSedangMemproses] = useState(false);
   const [jarakKm, setJarakKm] = useState(3);
   useEffect(()=>{if(!sedangMemproses)return;const t=setTimeout(()=>setSedangMemproses(false),280);return()=>clearTimeout(t);},[sedangMemproses]);
@@ -52,6 +53,7 @@ export default function FormPelanggan({
 
     setPesanValidasi("");
     onHasilPratinjau(hasil.data);
+    kirimFormPelangganZeevanna(hasil.data).catch(() => {});
   }
 
   return (
