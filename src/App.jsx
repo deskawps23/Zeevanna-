@@ -1217,14 +1217,13 @@ export default function App() {
             <h4>Lainnya (dll)</h4>
             <p>
               Pengembangan fitur dan cakupan wilayah dilakukan secara bertahap sesuai kesiapan operasional dan administrasi.
-            </p>
+                  <PromoInfoPanel />
+                </div>
+              </div>
+            )}
           </div>
-          <PromoInfoPanel />
-        </div>
+        </details>
       )}
-  </div>
-</details>
-          </div>
         ))}
         <details className="zv-info-block" style={{ marginTop: "10px" }}>
           <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Buku Tautan ASAS &amp; Agen Apeet Pandeglang</summary>
