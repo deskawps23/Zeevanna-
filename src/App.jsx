@@ -1070,8 +1070,8 @@ export default function App() {
                   <div><div className="zv-gov-role">{org.peran}</div><div className="zv-gov-name">{org.nama}</div></div>
                   <span className="zv-gov-tier">{org.tier}</span>
                 </div>
-        </details>
               ))}
+              </details>
             </div>
             <div className="zv-divider" />
             <div className="zv-info-block">
