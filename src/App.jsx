@@ -1237,7 +1237,6 @@ export default function App() {
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
     </main>
-        )}
     </div>
   );
 }
