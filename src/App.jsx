@@ -1177,6 +1177,7 @@ export default function App() {
               Untuk rujukan aturan dan ketentuan berlaku, buka tab <strong>Compliance</strong>.
             </p>
           </div>
+            <div className="zv-info-block"><h4>Starter Kit Mitra (Setrika Online, Zeevanna Jek &amp; Layanan Lain)</h4><p>Perlengkapan awal mitra Zona 1 Kabupaten Pandeglang meliputi: (1) <strong>Setrika Online &amp; Laundry</strong> — SOP penerimaan cucian, checklist kondisi pakaian/nota serah terima, dan standar kerapian; (2) <strong>Zeevanna Jek</strong> — atribut identitas pengemudi, acuan tarif per jarak, serta rekap penyelesaian harian; (3) <strong>Cleaning Service &amp; Agen/Layanan Lain</strong> — daftar perlengkapan kerja, konfirmasi titik koordinat/alamat, dan alur pencatatan order terpisah dari ASAS Group.</p></div>
 
           <div className="zv-info-block">
             <h4>FAQ (Pertanyaan Umum)</h4>
@@ -1237,7 +1238,6 @@ export default function App() {
         <div className="zv-footer-sub"><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
-    </main>
     </div>
   );
 }
