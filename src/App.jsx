@@ -1058,13 +1058,19 @@ export default function App() {
                 <div key={step.entitas} className="zv-roadmap-step"><small>{step.periode}</small><strong>{step.entitas}</strong></div>
               ))}
             </div>
-            <div className="zv-section-label"><span>Dewan Komisaris & Jajaran Direksi</span></div>
+            <details className="zv-info-block" style={{ marginTop: "12px" }}>
+  <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Struktur Organisasi, Info Layanan &amp; Legalitas</summary>
+  <div style={{ marginTop: "10px" }}>
+<details className="zv-info-block" style={{ marginTop: "10px" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Buku Leadership (Komisaris &amp; Direksi)</summary>
+          <div className="zv-section-label"><span>Dewan Komisaris & Jajaran Direksi</span></div>
             <div className="zv-gov-grid">
               {TATA_KELOLA.map((org) => (
                 <div key={org.nama} className="zv-gov-row">
                   <div><div className="zv-gov-role">{org.peran}</div><div className="zv-gov-name">{org.nama}</div></div>
                   <span className="zv-gov-tier">{org.tier}</span>
                 </div>
+        </details>
               ))}
             </div>
             <div className="zv-divider" />
@@ -1216,7 +1222,18 @@ export default function App() {
           <PromoInfoPanel />
         </div>
       )}
-      <footer className="zv-footer">
+  </div>
+</details>
+          </div>
+        ))}
+        <details className="zv-info-block" style={{ marginTop: "10px" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Buku Tautan ASAS &amp; Agen Apeet Pandeglang</summary>
+          <div style={{ marginTop: "8px", display: "grid", gap: "6px", fontSize: "12.5px" }}>
+            <div><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS (deskawps-asas.web.app)</a></div>
+            <div><a href="https://agenapeetid.web.app" target="_blank" rel="noopener noreferrer">Agen Apeet Pandeglang (agenapeetid.web.app)</a></div>
+          </div>
+        </details>
+        <footer className="zv-footer">
         <div className="zv-footer-main">Zeevanna digital &amp; service - ASAS, inc. - ASAS group global world</div>
         <div className="zv-footer-sub"><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>

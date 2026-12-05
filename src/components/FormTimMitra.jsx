@@ -18,7 +18,9 @@ export default function FormTimMitra({
   const [pesanValidasi, setPesanValidasi] = useState("");
   const [sedangMemproses, setSedangMemproses] = useState(false);
   const [jarakKm, setJarakKm] = useState(3);
-  useEffect(()=>{if(!sedangMemproses)return;const t=setTimeout(()=>setSedangMemproses(false),280);return()=>clearTimeout(t);},[sedangMemproses]);
+    const [statusKirim, setStatusKirim] = useState("idle");
+  const [pesanStatus, setPesanStatus] = useState("");
+useEffect(()=>{if(!sedangMemproses)return;const t=setTimeout(()=>setSedangMemproses(false),280);return()=>clearTimeout(t);},[sedangMemproses]);
 
   function handlePilihPeran(peranBaru) {
     if (peranBaru === peran) return;
@@ -49,7 +51,7 @@ export default function FormTimMitra({
 
     setPesanValidasi("");
     onHasilPratinjau(hasil.data);
-    kirimFormTimMitraZeevanna(hasil.data).catch(() => {});
+    Promise.resolve().then(() => kirimFormTimMitraZeevanna(hasil.data)).then(() => { setStatusKirim?.("terkirim"); setPesanStatus?.("Data tercatat ke sistem Zeevanna."); }).catch(() => { setStatusKirim?.("cadangan"); setPesanStatus?.("Pratinjau siap. Sinkronisasi otomatis belum aktif/terganggu—gunakan jalur konfirmasi admin/WA agar tetap tercatat."); });
   }
 
   const adalahMitra = peran === KATEGORI_PERAN.MITRA;
@@ -229,6 +231,12 @@ export default function FormTimMitra({
         </button>
         {sedangMemproses && <div aria-live="polite" className="zv-shimmer-muat mt-2 rounded-xl px-3 py-2 text-xs">Memperbarui pratinjau...</div>}
         <div className="zv-kartu-mewah mt-3 rounded-xl p-3 text-xs space-y-1"><div><strong>Estimasi Zona 1:</strong> {hitungEstimasiZona1({ jarakKm }).patokan} • {jarakKm} km (~{hitungEstimasiZona1({ jarakKm }).estimasiMenit} mnt)</div><div>Safety Kit: {SAFETY_KIT_ZONA_1.join(" • ")}</div></div>
+        {pesanStatus && (
+          <p className="mt-3 text-xs leading-relaxed break-words rounded-xl px-3.5 py-2.5 border" style={{ borderColor: "var(--garis-halus)", backgroundColor: "rgba(255,255,255,0.04)" }}>
+            {pesanStatus}
+          </p>
+        )}
+
       </form>
     </section>
   );
