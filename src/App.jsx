@@ -1238,6 +1238,5 @@ export default function App() {
         <div className="zv-footer-sub"><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
-    </div>
   );
 }
