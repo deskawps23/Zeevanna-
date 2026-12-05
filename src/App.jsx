@@ -1223,6 +1223,7 @@ export default function App() {
                   <PromoInfoPanel />
                 </div>
               </div>
+          )}
         <details className="zv-info-block" style={{ marginTop: "10px" }}>
           <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Buku Tautan ASAS &amp; Agen Apeet Pandeglang</summary>
           <div style={{ marginTop: "8px", display: "grid", gap: "6px", fontSize: "12.5px" }}>
