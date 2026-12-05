@@ -1080,6 +1080,7 @@ export default function App() {
             </div>
           </div>
         )}
+      </details>
       </main>
 
       {petaTarget && (
