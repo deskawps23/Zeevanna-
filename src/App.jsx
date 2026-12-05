@@ -1073,6 +1073,8 @@ export default function App() {
               ))}
             </div>
               </details>
+            </div>
+          </details>
             <div className="zv-divider" />
             <div className="zv-info-block">
               <h4>Kemitraan Zeevanna Jek</h4>
@@ -1217,14 +1219,10 @@ export default function App() {
             <h4>Lainnya (dll)</h4>
             <p>
               Pengembangan fitur dan cakupan wilayah dilakukan secara bertahap sesuai kesiapan operasional dan administrasi.
+                  </p>
                   <PromoInfoPanel />
                 </div>
               </div>
-            )}
-          </div>
-        </details>
-      )}
-        ))}
         <details className="zv-info-block" style={{ marginTop: "10px" }}>
           <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: "13px" }}>Buku Tautan ASAS &amp; Agen Apeet Pandeglang</summary>
           <div style={{ marginTop: "8px", display: "grid", gap: "6px", fontSize: "12.5px" }}>
@@ -1237,5 +1235,7 @@ export default function App() {
         <div className="zv-footer-sub"><a href="https://deskawps-asas.web.app" target="_blank" rel="noopener noreferrer">WebApp ASAS</a></div>
         <div className="zv-footer-sub">created design &amp; development by deskawps</div>
       </footer>
+    </main>
+    </div>
   );
 }
