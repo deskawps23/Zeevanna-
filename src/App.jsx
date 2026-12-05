@@ -484,7 +484,8 @@ export default function App() {
 
   const tautanDaftarMitraJek = `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(
     '*PENDAFTARAN MITRA DRIVER ZEEVANNA JEK*\nNama:\nNo. WA:\nKecamatan Domisili (Pandeglang):\nJenis & Tahun Motor:'
-  )}`;
+  )}`
+
 
   const LAGU_SANTAI = useMemo(
     () => [
