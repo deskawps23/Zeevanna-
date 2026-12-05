@@ -1071,8 +1071,8 @@ export default function App() {
                   <span className="zv-gov-tier">{org.tier}</span>
                 </div>
               ))}
-              </details>
             </div>
+              </details>
             <div className="zv-divider" />
             <div className="zv-info-block">
               <h4>Kemitraan Zeevanna Jek</h4>
